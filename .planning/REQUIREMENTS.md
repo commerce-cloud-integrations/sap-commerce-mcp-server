@@ -7,16 +7,16 @@
 
 ### Tool Removal
 
-- [ ] **REMV-01**: Remove `carts.list` tool
-- [ ] **REMV-02**: Remove `carts.create` tool (replaced by `cart.create`)
-- [ ] **REMV-03**: Remove `carts.get` tool (replaced by `cart.get`)
-- [ ] **REMV-04**: Remove `carts.delete` tool (replaced by `cart.delete`)
-- [ ] **REMV-05**: Remove `cartEntries.list` tool
-- [ ] **REMV-06**: Remove `cartEntries.add` tool (replaced by `cart.add_item`)
-- [ ] **REMV-07**: Remove `cartEntries.get` tool
-- [ ] **REMV-08**: Remove `cartEntries.update` tool
-- [ ] **REMV-09**: Remove `cartEntries.patch` tool (replaced by `cart.update_item`)
-- [ ] **REMV-10**: Remove `cartEntries.delete` tool (handled by `cart.update_item` with qty=0)
+- [x] **REMV-01**: Remove `carts.list` tool
+- [x] **REMV-02**: Remove `carts.create` tool (replaced by `cart.create`)
+- [x] **REMV-03**: Remove `carts.get` tool (replaced by `cart.get`)
+- [x] **REMV-04**: Remove `carts.delete` tool (replaced by `cart.delete`)
+- [x] **REMV-05**: Remove `cartEntries.list` tool
+- [x] **REMV-06**: Remove `cartEntries.add` tool (replaced by `cart.add_item`)
+- [x] **REMV-07**: Remove `cartEntries.get` tool
+- [x] **REMV-08**: Remove `cartEntries.update` tool
+- [x] **REMV-09**: Remove `cartEntries.patch` tool (replaced by `cart.update_item`)
+- [x] **REMV-10**: Remove `cartEntries.delete` tool (handled by `cart.update_item` with qty=0)
 
 ### New Core Tools
 
@@ -40,8 +40,8 @@
 
 ### Testing
 
-- [ ] **TEST-01**: Update integration tests for new semantic tools
-- [ ] **TEST-02**: Remove tests for deleted tools
+- [x] **TEST-01**: Update integration tests for new semantic tools
+- [x] **TEST-02**: Remove tests for deleted tools
 
 ## v2 Requirements
 
@@ -72,18 +72,18 @@
 | TOOL-06 | Phase 3 | Complete |
 | TOOL-07 | Phase 3 | Complete |
 | TOOL-08 | Phase 3 | Complete |
-| REMV-01 | Phase 4 | Pending |
-| REMV-02 | Phase 4 | Pending |
-| REMV-03 | Phase 4 | Pending |
-| REMV-04 | Phase 4 | Pending |
-| REMV-05 | Phase 4 | Pending |
-| REMV-06 | Phase 4 | Pending |
-| REMV-07 | Phase 4 | Pending |
-| REMV-08 | Phase 4 | Pending |
-| REMV-09 | Phase 4 | Pending |
-| REMV-10 | Phase 4 | Pending |
-| TEST-01 | Phase 4 | Pending |
-| TEST-02 | Phase 4 | Pending |
+| REMV-01 | Phase 4 | Complete |
+| REMV-02 | Phase 4 | Complete |
+| REMV-03 | Phase 4 | Complete |
+| REMV-04 | Phase 4 | Complete |
+| REMV-05 | Phase 4 | Complete |
+| REMV-06 | Phase 4 | Complete |
+| REMV-07 | Phase 4 | Complete |
+| REMV-08 | Phase 4 | Complete |
+| REMV-09 | Phase 4 | Complete |
+| REMV-10 | Phase 4 | Complete |
+| TEST-01 | Phase 4 | Complete |
+| TEST-02 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 23 total
@@ -92,4 +92,4 @@
 
 ---
 *Requirements defined: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 3 complete)*
+*Last updated: 2026-01-23 (Phase 4 complete - all 23 requirements delivered)*

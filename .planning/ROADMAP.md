@@ -109,9 +109,11 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 4. No references to old tool names remain in codebase
 
 **Plans:**
-- [ ] 04-01-PLAN.md — Update smoke test to expect new cart.* tools
-- [ ] 04-02-PLAN.md — Update integration tests to use new cart.* tools
-- [ ] 04-03-PLAN.md — Remove 10 legacy cart tool functions
+- [x] 04-01-PLAN.md — Update smoke test to expect new cart.* tools
+- [x] 04-02-PLAN.md — Update integration tests to use new cart.* tools
+- [x] 04-03-PLAN.md — Remove 10 legacy cart tool functions
+
+**Completed:** 2026-01-23
 
 ---
 
@@ -122,11 +124,11 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 | 1 | Smart Defaults | Complete | 1/1 | DFLT-01, DFLT-02, DFLT-03 | 3/3 |
 | 2 | New Core Tools | Complete | 1/1 | TOOL-01 to TOOL-05 | 5/5 |
 | 3 | Convenience Tools | Complete | 1/1 | TOOL-06 to TOOL-08 | 3/3 |
-| 4 | Cleanup | Ready | 3/0 | REMV-01 to REMV-10, TEST-01, TEST-02 | 0/12 |
+| 4 | Cleanup | Complete | 3/3 | REMV-01 to REMV-10, TEST-01, TEST-02 | 12/12 |
 
-**Total:** 11/23 requirements complete
+**Total:** 23/23 requirements complete
 
 ---
 
 *Roadmap created: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 4 planned)*
+*Last updated: 2026-01-23 (Phase 4 complete - All 4 phases finished)*
