@@ -393,3 +393,70 @@ def register(server: FastMCP) -> None:
                 return new_cart
             await handle_occ_error(ctx, "cart.find_or_create", error)
             raise
+
+    @server.tool("cart.set_quantity", description="Set exact quantity for a product in cart.")
+    async def cart_set_quantity(
+        ctx: Context,
+        product_code: Annotated[str, Field(description="Product code to update.")],
+        quantity: Annotated[int, Field(description="New quantity (0 to remove from cart).", ge=0)] = 1,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        """Set product to exact quantity. Adds product if missing, removes if qty=0."""
+        await ctx.report_progress(0, total=3, message="Finding cart and product entry")
+
+        # Get cart
+        try:
+            cart = await occ_client.get_cart(base_site_id, user_id, cart_id)
+        except OccApiError as error:
+            if error.status_code == 404 and cart_id == "current":
+                # No cart - create and add product if quantity > 0
+                await ctx.report_progress(1, total=3, message="Creating new cart")
+                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                if quantity > 0:
+                    await ctx.report_progress(2, total=3, message="Adding product")
+                    new_cart_id = new_cart.get("guid") or new_cart.get("code")
+                    return await occ_client.add_cart_entry(
+                        base_site_id, user_id, new_cart_id,
+                        payload={"product": {"code": product_code}, "quantity": quantity}
+                    )
+                await ctx.report_progress(3, total=3, message="Done")
+                return new_cart
+            await handle_occ_error(ctx, "cart.set_quantity", error)
+            raise
+
+        await ctx.report_progress(1, total=3, message="Finding product entry")
+
+        # Find entry by product code
+        entries = cart.get("entries", [])
+        target_entry = None
+        for entry in entries:
+            entry_product = entry.get("product", {})
+            if entry_product.get("code") == product_code:
+                target_entry = entry
+                break
+
+        await ctx.report_progress(2, total=3, message="Updating cart")
+
+        if target_entry:
+            entry_number = str(target_entry.get("entryNumber"))
+            if quantity == 0:
+                await occ_client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
+                result = await occ_client.get_cart(base_site_id, user_id, cart_id)
+            else:
+                result = await occ_client.update_cart_entry(
+                    base_site_id, user_id, cart_id, entry_number,
+                    payload={"quantity": quantity}
+                )
+        else:
+            if quantity == 0:
+                result = cart  # Product not in cart, nothing to do
+            else:
+                result = await occ_client.add_cart_entry(
+                    base_site_id, user_id, cart_id,
+                    payload={"product": {"code": product_code}, "quantity": quantity}
+                )
+
+        await ctx.report_progress(3, total=3, message="Quantity updated")
+        return result
