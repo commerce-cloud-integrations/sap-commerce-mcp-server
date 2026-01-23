@@ -245,3 +245,39 @@ def register(server: FastMCP) -> None:
             await handle_occ_error(ctx, "cartEntries.delete", error)
         await ctx.report_progress(1, total=1, message="Entry deleted")
         return metadata
+
+    @server.tool("cart.get", description="Get the current cart with entries and totals.")
+    async def cart_get(
+        ctx: Context,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=1, message="Fetching cart")
+        try:
+            payload = await occ_client.get_cart(
+                base_site_id,
+                user_id,
+                cart_id,
+            )
+        except OccApiError as error:
+            await handle_occ_error(ctx, "cart.get", error)
+        await ctx.report_progress(1, total=1, message="Cart retrieved")
+        return payload
+
+    @server.tool("cart.create", description="Create a new empty cart.")
+    async def cart_create(
+        ctx: Context,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=1, message="Creating cart")
+        try:
+            payload = await occ_client.create_cart(
+                base_site_id,
+                user_id,
+            )
+        except OccApiError as error:
+            await handle_occ_error(ctx, "cart.create", error)
+        await ctx.report_progress(1, total=1, message="Cart created")
+        return payload
