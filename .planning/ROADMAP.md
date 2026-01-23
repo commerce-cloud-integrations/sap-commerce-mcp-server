@@ -26,6 +26,9 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 2. Settings class exposes `default_base_site_id` and `default_user_id` attributes
 3. Tools can import and use defaults from settings singleton
 
+**Plans:**
+- [ ] 01-01-PLAN.md — Add default settings and update cart tool parameters
+
 ---
 
 ### Phase 2: New Core Tools
@@ -97,15 +100,16 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 
 ## Progress
 
-| Phase | Name | Status | Requirements | Progress |
-|-------|------|--------|--------------|----------|
-| 1 | Smart Defaults | Not Started | DFLT-01, DFLT-02, DFLT-03 | 0/3 |
-| 2 | New Core Tools | Not Started | TOOL-01 to TOOL-05 | 0/5 |
-| 3 | Convenience Tools | Not Started | TOOL-06 to TOOL-08 | 0/3 |
-| 4 | Cleanup | Not Started | REMV-01 to REMV-10, TEST-01, TEST-02 | 0/12 |
+| Phase | Name | Status | Plans | Requirements | Progress |
+|-------|------|--------|-------|--------------|----------|
+| 1 | Smart Defaults | Planning | 1 | DFLT-01, DFLT-02, DFLT-03 | 0/3 |
+| 2 | New Core Tools | Not Started | 0 | TOOL-01 to TOOL-05 | 0/5 |
+| 3 | Convenience Tools | Not Started | 0 | TOOL-06 to TOOL-08 | 0/3 |
+| 4 | Cleanup | Not Started | 0 | REMV-01 to REMV-10, TEST-01, TEST-02 | 0/12 |
 
 **Total:** 0/23 requirements complete
 
 ---
 
 *Roadmap created: 2026-01-23*
+*Last updated: 2026-01-23 (Phase 1 planned)*
