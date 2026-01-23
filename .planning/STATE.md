@@ -11,15 +11,15 @@
 ## Current Position
 
 **Phase:** 4 - Cleanup
-**Plan:** 01 of 3
-**Status:** In Progress
+**Plan:** 02 of 3
+**Status:** Plan complete
 
 **Progress:**
 ```
 Phase 1: [██████████] 100% (3/3 requirements)
 Phase 2: [██████████] 100% (5/5 requirements)
 Phase 3: [██████████] 100% (3/3 requirements)
-Phase 4: [█         ] 8% (1/12 requirements)
+Phase 4: [███       ] 25% (3/12 requirements)
 Overall: [███████   ] 52% (12/23 requirements)
 ```
 
@@ -27,9 +27,9 @@ Overall: [███████   ] 52% (12/23 requirements)
 
 | Metric | Value |
 |--------|-------|
-| Plans Completed | 4 |
+| Plans Completed | 5 |
 | Requirements Delivered | 12/23 |
-| Phases In Progress | 1/4 (Phase 4: 1/12) |
+| Phases In Progress | 1/4 (Phase 4: 3/12) |
 
 ## Accumulated Context
 
@@ -50,6 +50,7 @@ Overall: [███████   ] 52% (12/23 requirements)
 | Convenience tools call occ_client directly | FastMCP limitation - tools cannot call other tools | 3 |
 | Smoke test updated before removing old tools | Prevents test failures during cleanup | 4 |
 | Expected tool set uses semantic names (cart.*) matching new API | Aligns test validation with convenience tool implementation | 4 |
+| Integration tests migrated to new cart.* tools before removing old ones | Ensures new API works correctly through end-to-end workflows | 4 |
 
 ### Technical Notes
 
@@ -63,12 +64,13 @@ Overall: [███████   ] 52% (12/23 requirements)
 - cart.set_quantity finds entry by iterating cart["entries"] and matching product.code
 - cart.clear iterates entries calling delete_cart_entry for each, with partial failure tolerance
 - Smoke test now validates 8 new semantic cart.* tools instead of 10 old CRUD tools
+- Integration tests now use new cart.* tools: cart.create, cart.get, cart.add_item, cart.update_item, cart.delete
+- Old tool migrations: cartEntries.add -> cart.add_item (flat params), cartEntries.update -> cart.update_item (int entry_number), cartEntries.delete -> cart.update_item(quantity=0)
 
 ### TODOs
 
-- [ ] Plan and execute Phase 4 Plan 2: Update integration tests for new semantic tools
 - [ ] Plan and execute Phase 4 Plan 3: Remove 10 old cart.* and cartEntries.* tools
-- [ ] Update ROADMAP.md to mark Phase 4 Plan 1 as complete
+- [ ] Update ROADMAP.md to mark Phase 4 Plan 2 as complete
 
 ### Blockers
 
@@ -79,20 +81,20 @@ Overall: [███████   ] 52% (12/23 requirements)
 **If resuming work:**
 1. Check current phase and plan status above
 2. Run `cat .planning/ROADMAP.md` to see phase requirements
-3. Run `cat .planning/phases/04-cleanup/04-01-SUMMARY.md` for Plan 1 completion details
-4. Run `cat .planning/phases/04-cleanup/04-02-PLAN.md` for next plan
+3. Run `cat .planning/phases/04-cleanup/04-02-SUMMARY.md` for Plan 2 completion details
+4. Run `cat .planning/phases/04-cleanup/04-03-PLAN.md` for next plan
 
 **Files to check on resume:**
 - `.planning/ROADMAP.md` - Phase structure and requirements
 - `.planning/STATE.md` - This file, current position
-- `.planning/phases/04-cleanup/04-01-SUMMARY.md` - Plan 1 completion summary
-- `.planning/phases/04-cleanup/04-02-PLAN.md` - Next plan (update integration tests)
+- `.planning/phases/04-cleanup/04-02-SUMMARY.md` - Plan 2 completion summary
+- `.planning/phases/04-cleanup/04-03-PLAN.md` - Next plan (remove old tools)
 
-**Last session:** 2026-01-23 10:47:00 UTC
-**Stopped at:** Completed Phase 4 Plan 1 (04-01) - Smoke Test Expectations
+**Last session:** 2026-01-23 10:47:56 UTC
+**Stopped at:** Completed Phase 4 Plan 2 (04-02) - Update Cart Integration Test
 **Resume file:** None (Plan complete, ready for next plan)
 
 ---
 
 *State initialized: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 4 Plan 1 complete)*
+*Last updated: 2026-01-23 (Phase 4 Plan 2 complete)*
