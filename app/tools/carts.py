@@ -372,3 +372,24 @@ def register(server: FastMCP) -> None:
             raise
         await ctx.report_progress(1, total=1, message="Cart deleted")
         return metadata
+
+    @server.tool("cart.find_or_create", description="Get existing cart or create a new one.")
+    async def cart_find_or_create(
+        ctx: Context,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        """Return the current cart if it exists, otherwise create a new cart."""
+        await ctx.report_progress(0, total=2, message="Checking for existing cart")
+        try:
+            payload = await occ_client.get_cart(base_site_id, user_id, "current")
+            await ctx.report_progress(2, total=2, message="Using existing cart")
+            return payload
+        except OccApiError as error:
+            if error.status_code == 404:
+                await ctx.report_progress(1, total=2, message="Creating new cart")
+                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                await ctx.report_progress(2, total=2, message="Cart created")
+                return new_cart
+            await handle_occ_error(ctx, "cart.find_or_create", error)
+            raise
