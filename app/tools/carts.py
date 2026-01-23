@@ -9,6 +9,7 @@ from pydantic import Field
 
 from app.models import JsonObject
 from app.occ_client import occ_client
+from app.settings import settings
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -20,13 +21,13 @@ def register(server: FastMCP) -> None:
     @server.tool("carts.list", description="List carts for a user (defaults to anonymous).")
     async def carts_list(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         current_page: Annotated[int | None, Field(ge=0)] = None,
         page_size: Annotated[int | None, Field(ge=1)] = None,
         sort: Annotated[str | None, Field(description="Optional sort key." )] = None,
         saved_carts_only: Annotated[bool | None, Field(description="Return only saved carts.")] = None,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching carts")
         try:
@@ -47,13 +48,13 @@ def register(server: FastMCP) -> None:
     @server.tool("carts.create", description="Create or restore a cart.")
     async def carts_create(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
         old_cart_id: Annotated[str | None, Field(description="Optional cart to restore.")] = None,
         to_merge_cart_guid: Annotated[str | None, Field(description="Cart GUID to merge.")] = None,
         to_merge_cart_id: Annotated[str | None, Field(description="Cart ID to merge.")] = None,
         cart: Annotated[dict[str, Any] | None, Field(description="Cart payload (CartWsDTO).")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Creating cart")
         try:
@@ -74,10 +75,10 @@ def register(server: FastMCP) -> None:
     @server.tool("carts.get", description="Fetch a cart by ID.")
     async def carts_get(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching cart")
         try:
@@ -95,9 +96,9 @@ def register(server: FastMCP) -> None:
     @server.tool("carts.delete", description="Delete a cart.")
     async def carts_delete(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> dict[str, Any]:
         await ctx.report_progress(0, total=1, message="Deleting cart")
         try:
@@ -110,10 +111,10 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.list", description="List entries in a cart.")
     async def cart_entries_list(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching cart entries")
         try:
@@ -131,11 +132,11 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.add", description="Add a product to a cart.")
     async def cart_entries_add(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
         entry: Annotated[dict[str, Any], Field(description="OrderEntry payload." )],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Adding cart entry")
         try:
@@ -154,11 +155,11 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.get", description="Get details of a cart entry.")
     async def cart_entries_get(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
         entry_number: Annotated[str, Field(description="Entry number.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching cart entry")
         try:
@@ -177,12 +178,12 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.update", description="Update a cart entry via PUT.")
     async def cart_entries_update(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
         entry_number: Annotated[str, Field(description="Entry number.")],
         entry: Annotated[dict[str, Any], Field(description="OrderEntry payload.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Updating cart entry")
         try:
@@ -202,12 +203,12 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.patch", description="Patch a cart entry via PATCH.")
     async def cart_entries_patch(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
         entry_number: Annotated[str, Field(description="Entry number.")],
         entry: Annotated[dict[str, Any], Field(description="Partial OrderEntry payload.")],
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
         fields: Annotated[str | None, Field(description="Fields selector.")] = None,
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Patching cart entry")
         try:
@@ -227,10 +228,10 @@ def register(server: FastMCP) -> None:
     @server.tool("cartEntries.delete", description="Delete a cart entry.")
     async def cart_entries_delete(
         ctx: Context,
-        base_site_id: Annotated[str, Field(description="Base site identifier.")],
-        cart_id: Annotated[str, Field(description="Cart identifier.")],
         entry_number: Annotated[str, Field(description="Entry number.")],
-        user_id: Annotated[str, Field(description="User identifier.")] = "anonymous",
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> dict[str, Any]:
         await ctx.report_progress(0, total=1, message="Deleting cart entry")
         try:
