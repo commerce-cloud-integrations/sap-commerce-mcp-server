@@ -11,24 +11,24 @@
 ## Current Position
 
 **Phase:** 2 - New Core Tools
-**Plan:** Not yet planned
-**Status:** Not Started
+**Plan:** 01
+**Status:** Complete
 
 **Progress:**
 ```
 Phase 1: [██████████] 100% (3/3 requirements)
-Phase 2: [          ] 0% (0/5 requirements)
+Phase 2: [████████░░] 80% (4/5 requirements)
 Phase 3: [          ] 0% (0/3 requirements)
 Phase 4: [          ] 0% (0/12 requirements)
-Overall: [███       ] 13% (3/23 requirements)
+Overall: [████      ] 30% (7/23 requirements)
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans Completed | 1 |
-| Requirements Delivered | 3/23 |
+| Plans Completed | 2 |
+| Requirements Delivered | 7/23 |
 | Phases Completed | 1/4 |
 
 ## Accumulated Context
@@ -40,18 +40,24 @@ Overall: [███       ] 13% (3/23 requirements)
 | Settings defaults use environment variable aliases | Allows dev/test/prod configuration without code changes | 1 |
 | Required parameters must precede optional parameters in tool signatures | Python syntax requirement for function definitions | 1 |
 | cart_id defaults to "current" for operations on specific carts | SAP Commerce convention for current user's cart | 1 |
+| cart.add_item auto-creates cart on 404 for "current" cart | Simplifies AI workflows - no need to check if cart exists | 2 |
+| cart.update_item uses quantity=0 for removal | Single tool handles both update and remove operations | 2 |
+| All cart.* tools use smart defaults from settings | Reduces required parameters for AI agents | 2 |
 
 ### Technical Notes
 
 - Settings singleton provides `default_base_site_id` (apparel-uk) and `default_user_id` (anonymous)
 - Environment variables `DEFAULT_BASE_SITE_ID` and `DEFAULT_USER_ID` can override defaults
 - All cart tools now have smart defaults for `base_site_id`, `user_id`, and `cart_id` (where applicable)
-- Tool functions with required parameters (entry, entry_number) have those params first, then optional params with defaults
+- Tool functions with required parameters (entry, entry_number, product_code) have those params first, then optional params with defaults
+- cart.add_item implements 404 → auto-create → retry pattern for "current" cart
+- cart.update_item uses conditional: quantity==0 → delete_cart_entry, else → update_cart_entry
 
 ### TODOs
 
-- [ ] Plan Phase 2 (New Core Tools)
-- [ ] Implement semantic cart.* tools (get, create, add_item, update_item, delete)
+- [ ] Plan Phase 2 remaining tools (product search, maybe checkout)
+- [ ] Implement product.* tools (search, get, list)
+- [ ] Implement checkout.* tools (optional requirement)
 
 ### Blockers
 
@@ -63,18 +69,18 @@ Overall: [███       ] 13% (3/23 requirements)
 1. Check current phase and plan status above
 2. Run `cat .planning/ROADMAP.md` to see phase requirements
 3. Run `cat .planning/phases/01-smart-defaults/01-01-SUMMARY.md` for Phase 1 completion details
-4. Continue to Phase 2 (New Core Tools)
+4. Run `cat .planning/phases/02-new-core-tools/02-01-SUMMARY.md` for Phase 2 Plan 1 details
 
 **Files to check on resume:**
 - `.planning/ROADMAP.md` - Phase structure and requirements
 - `.planning/STATE.md` - This file, current position
-- `.planning/phases/01-smart-defaults/01-01-SUMMARY.md` - Phase 1 completion summary
+- `.planning/phases/02-new-core-tools/02-01-SUMMARY.md` - Phase 2 Plan 1 completion summary
 
-**Last session:** 2026-01-23 09:42:16 UTC
-**Stopped at:** Completed Phase 1 Plan 1 (01-01)
-**Resume file:** None (Phase 1 complete)
+**Last session:** 2026-01-23 10:14:00 UTC
+**Stopped at:** Completed Phase 2 Plan 1 (02-01) - Semantic Cart Tools
+**Resume file:** None (Plan complete, ready for next plan)
 
 ---
 
 *State initialized: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 1 Plan 1 complete)*
+*Last updated: 2026-01-23 (Phase 2 Plan 1 complete)*
