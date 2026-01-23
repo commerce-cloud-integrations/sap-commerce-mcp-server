@@ -356,3 +356,19 @@ def register(server: FastMCP) -> None:
             raise
         await ctx.report_progress(1, total=1, message="Entry updated")
         return payload
+
+    @server.tool("cart.delete", description="Delete the entire cart.")
+    async def cart_delete(
+        ctx: Context,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> dict[str, Any]:
+        await ctx.report_progress(0, total=1, message="Deleting cart")
+        try:
+            metadata = await occ_client.delete_cart(base_site_id, user_id, cart_id)
+        except OccApiError as error:
+            await handle_occ_error(ctx, "cart.delete", error)
+            raise
+        await ctx.report_progress(1, total=1, message="Cart deleted")
+        return metadata
