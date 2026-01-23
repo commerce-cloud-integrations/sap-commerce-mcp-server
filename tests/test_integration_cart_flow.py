@@ -42,7 +42,7 @@ async def test_cart_lifecycle_flow() -> None:
                     continue
                 try:
                     cart_probe = await client.call_tool(
-                        "carts.create",
+                        "cart.create",
                         {"base_site_id": site_uid, "user_id": "anonymous"},
                     )
                     cart_probe_payload = structured(cart_probe)
@@ -52,15 +52,13 @@ async def test_cart_lifecycle_flow() -> None:
                     if not probe_cart_guid:
                         continue
                     await client.call_tool(
-                        "cartEntries.add",
+                        "cart.add_item",
                         {
                             "base_site_id": site_uid,
                             "user_id": "anonymous",
                             "cart_id": probe_cart_guid,
-                            "entry": {
-                                "product": {"code": context_candidate["products"][0]["code"]},
-                                "quantity": 1,
-                            },
+                            "product_code": context_candidate["products"][0]["code"],
+                            "quantity": 1,
                         },
                     )
                 except ToolError:
@@ -69,7 +67,7 @@ async def test_cart_lifecycle_flow() -> None:
                     if "probe_cart_guid" in locals():
                         try:
                             await client.call_tool(
-                                "carts.delete",
+                                "cart.delete",
                                 {
                                     "base_site_id": site_uid,
                                     "user_id": "anonymous",
@@ -93,7 +91,7 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Using base site: {base_site_id}")
 
             cart_result = await client.call_tool(
-                "carts.create",
+                "cart.create",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
@@ -107,12 +105,13 @@ async def test_cart_lifecycle_flow() -> None:
 
             try:
                 entry_result = await client.call_tool(
-                    "cartEntries.add",
+                    "cart.add_item",
                     {
                         "base_site_id": base_site_id,
                         "user_id": "anonymous",
                         "cart_id": cart_guid,
-                        "entry": {"product": {"code": first_product_code}, "quantity": 1},
+                        "product_code": first_product_code,
+                        "quantity": 1,
                     },
                 )
             except ToolError as exc:
@@ -127,7 +126,7 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Added entry {entry_number_str} for product {first_product_code}")
 
             cart_snapshot = await client.call_tool(
-                "carts.get",
+                "cart.get",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
@@ -139,12 +138,13 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Cart now has {total_items} item(s)")
 
             second_entry_result = await client.call_tool(
-                "cartEntries.add",
+                "cart.add_item",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
                     "cart_id": cart_guid,
-                    "entry": {"product": {"code": second_product_code}, "quantity": 2},
+                    "product_code": second_product_code,
+                    "quantity": 2,
                 },
             )
             second_mod = structured(second_entry_result)
@@ -156,13 +156,13 @@ async def test_cart_lifecycle_flow() -> None:
             )
 
             update_result = await client.call_tool(
-                "cartEntries.update",
+                "cart.update_item",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
                     "cart_id": cart_guid,
-                    "entry_number": entry_number_str,
-                    "entry": {"product": {"code": first_product_code}, "quantity": 3},
+                    "entry_number": entry_number,
+                    "quantity": 3,
                 },
             )
             update_payload = structured(update_result)
@@ -176,12 +176,13 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Updated entry {entry_number_str} quantity to {updated_quantity}")
 
             delete_entry_meta = await client.call_tool(
-                "cartEntries.delete",
+                "cart.update_item",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
                     "cart_id": cart_guid,
-                    "entry_number": second_entry_number_str,
+                    "entry_number": second_entry_number,
+                    "quantity": 0,
                 },
             )
             delete_entry_info = structured(delete_entry_meta)
@@ -195,7 +196,7 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Deleted entry {second_entry_number_str}; status: {status_code}")
 
             final_cart = await client.call_tool(
-                "carts.get",
+                "cart.get",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
@@ -213,7 +214,7 @@ async def test_cart_lifecycle_flow() -> None:
             print(f"Final cart items: {total_items}")
 
             delete_cart_meta = await client.call_tool(
-                "carts.delete",
+                "cart.delete",
                 {
                     "base_site_id": base_site_id,
                     "user_id": "anonymous",
