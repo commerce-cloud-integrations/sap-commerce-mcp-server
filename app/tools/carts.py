@@ -281,3 +281,43 @@ def register(server: FastMCP) -> None:
             await handle_occ_error(ctx, "cart.create", error)
         await ctx.report_progress(1, total=1, message="Cart created")
         return payload
+
+    @server.tool("cart.add_item", description="Add a product to the current cart, creating a cart if needed.")
+    async def cart_add_item(
+        ctx: Context,
+        product_code: Annotated[str, Field(description="Product code to add to cart.")],
+        quantity: Annotated[int, Field(description="Quantity to add.", ge=1)] = 1,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=2, message="Adding item to cart")
+        try:
+            payload = await occ_client.add_cart_entry(
+                base_site_id,
+                user_id,
+                cart_id,
+                payload={"product": {"code": product_code}, "quantity": quantity},
+            )
+        except OccApiError as error:
+            # Auto-create cart if 404 on "current" cart
+            if error.status_code == 404 and cart_id == "current":
+                await ctx.report_progress(1, total=2, message="No cart found, creating one...")
+                try:
+                    new_cart = await occ_client.create_cart(base_site_id, user_id)
+                    new_cart_id = new_cart.get("guid") or new_cart.get("code")
+                    if new_cart_id:
+                        payload = await occ_client.add_cart_entry(
+                            base_site_id,
+                            user_id,
+                            new_cart_id,
+                            payload={"product": {"code": product_code}, "quantity": quantity},
+                        )
+                except OccApiError as create_error:
+                    await handle_occ_error(ctx, "cart.add_item", create_error)
+                    raise
+            else:
+                await handle_occ_error(ctx, "cart.add_item", error)
+                raise
+        await ctx.report_progress(2, total=2, message="Item added to cart")
+        return payload
