@@ -11,24 +11,24 @@
 ## Current Position
 
 **Phase:** 1 - Smart Defaults
-**Plan:** Not yet planned
-**Status:** Not Started
+**Plan:** 01 of 1
+**Status:** Complete
 
 **Progress:**
 ```
-Phase 1: [          ] 0% (0/3 requirements)
+Phase 1: [██████████] 100% (3/3 requirements)
 Phase 2: [          ] 0% (0/5 requirements)
 Phase 3: [          ] 0% (0/3 requirements)
 Phase 4: [          ] 0% (0/12 requirements)
-Overall: [          ] 0% (0/23 requirements)
+Overall: [███       ] 13% (3/23 requirements)
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans Completed | 0 |
-| Requirements Delivered | 0/23 |
+| Plans Completed | 1 |
+| Requirements Delivered | 3/23 |
 | Phases Completed | 0/4 |
 
 ## Accumulated Context
@@ -37,17 +37,21 @@ Overall: [          ] 0% (0/23 requirements)
 
 | Decision | Rationale | Phase |
 |----------|-----------|-------|
-| (none yet) | | |
+| Settings defaults use environment variable aliases | Allows dev/test/prod configuration without code changes | 1 |
+| Required parameters must precede optional parameters in tool signatures | Python syntax requirement for function definitions | 1 |
+| cart_id defaults to "current" for operations on specific carts | SAP Commerce convention for current user's cart | 1 |
 
 ### Technical Notes
 
-- Existing cart tools in `app/tools/carts.py` use `carts.*` and `cartEntries.*` namespaces
-- OCC client methods in `app/occ_client/carts.py` will be reused by new semantic tools
-- Settings class in `app/settings.py` needs new default fields
+- Settings singleton provides `default_base_site_id` (apparel-uk) and `default_user_id` (anonymous)
+- Environment variables `DEFAULT_BASE_SITE_ID` and `DEFAULT_USER_ID` can override defaults
+- All cart tools now have smart defaults for `base_site_id`, `user_id`, and `cart_id` (where applicable)
+- Tool functions with required parameters (entry, entry_number) have those params first, then optional params with defaults
 
 ### TODOs
 
-- [ ] Plan Phase 1 (Smart Defaults)
+- [ ] Plan Phase 2 (New Core Tools)
+- [ ] Implement semantic cart.* tools (get, create, add_item, update_item, delete)
 
 ### Blockers
 
@@ -58,14 +62,19 @@ Overall: [          ] 0% (0/23 requirements)
 **If resuming work:**
 1. Check current phase and plan status above
 2. Run `cat .planning/ROADMAP.md` to see phase requirements
-3. Run `cat .planning/plans/phase-{N}.md` to see active plan (if exists)
-4. Continue from current step in plan
+3. Run `cat .planning/phases/01-smart-defaults/01-01-SUMMARY.md` for Phase 1 completion details
+4. Continue to Phase 2 (New Core Tools)
 
 **Files to check on resume:**
 - `.planning/ROADMAP.md` - Phase structure and requirements
 - `.planning/STATE.md` - This file, current position
-- `.planning/plans/phase-{N}.md` - Active plan details
+- `.planning/phases/01-smart-defaults/01-01-SUMMARY.md` - Phase 1 completion summary
+
+**Last session:** 2026-01-23 09:42:16 UTC
+**Stopped at:** Completed Phase 1 Plan 1 (01-01)
+**Resume file:** None (Phase 1 complete)
 
 ---
 
 *State initialized: 2026-01-23*
+*Last updated: 2026-01-23 (Phase 1 Plan 1 complete)*
