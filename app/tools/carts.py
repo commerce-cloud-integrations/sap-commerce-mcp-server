@@ -321,3 +321,38 @@ def register(server: FastMCP) -> None:
                 raise
         await ctx.report_progress(2, total=2, message="Item added to cart")
         return payload
+
+    @server.tool("cart.update_item", description="Update cart entry quantity or remove item (set quantity to 0).")
+    async def cart_update_item(
+        ctx: Context,
+        entry_number: Annotated[int, Field(description="Entry number in cart (from cart.get).")],
+        quantity: Annotated[int, Field(description="New quantity (0 to remove item).", ge=0)] = 1,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=1, message="Updating cart entry")
+        try:
+            if quantity == 0:
+                # Delete the entry and fetch updated cart
+                await occ_client.delete_cart_entry(
+                    base_site_id,
+                    user_id,
+                    cart_id,
+                    str(entry_number),
+                )
+                payload = await occ_client.get_cart(base_site_id, user_id, cart_id)
+            else:
+                # Update the entry quantity
+                payload = await occ_client.update_cart_entry(
+                    base_site_id,
+                    user_id,
+                    cart_id,
+                    str(entry_number),
+                    payload={"quantity": quantity},
+                )
+        except OccApiError as error:
+            await handle_occ_error(ctx, "cart.update_item", error)
+            raise
+        await ctx.report_progress(1, total=1, message="Entry updated")
+        return payload
