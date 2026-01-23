@@ -1,4 +1,4 @@
-# Requirements: SAP Commerce MCP Server — Cart Tool Refactor
+# Requirements: SAP Commerce MCP Server - Cart Tool Refactor
 
 **Defined:** 2026-01-23
 **Core Value:** AI agents can perform e-commerce tasks through simple, high-level tool calls
@@ -20,17 +20,17 @@
 
 ### New Core Tools
 
-- [ ] **TOOL-01**: Implement `cart.get` — get current cart with entries and totals
-- [ ] **TOOL-02**: Implement `cart.create` — create new empty cart
-- [ ] **TOOL-03**: Implement `cart.add_item` — add product to cart (auto-creates cart if needed)
-- [ ] **TOOL-04**: Implement `cart.update_item` — update quantity or remove item (qty=0)
-- [ ] **TOOL-05**: Implement `cart.delete` — delete entire cart
+- [ ] **TOOL-01**: Implement `cart.get` - get current cart with entries and totals
+- [ ] **TOOL-02**: Implement `cart.create` - create new empty cart
+- [ ] **TOOL-03**: Implement `cart.add_item` - add product to cart (auto-creates cart if needed)
+- [ ] **TOOL-04**: Implement `cart.update_item` - update quantity or remove item (qty=0)
+- [ ] **TOOL-05**: Implement `cart.delete` - delete entire cart
 
 ### New Convenience Tools
 
-- [ ] **TOOL-06**: Implement `cart.find_or_create` — get existing cart or create new one
-- [ ] **TOOL-07**: Implement `cart.set_quantity` — set item quantity (alias/wrapper)
-- [ ] **TOOL-08**: Implement `cart.clear` — remove all items from cart
+- [ ] **TOOL-06**: Implement `cart.find_or_create` - get existing cart or create new one
+- [ ] **TOOL-07**: Implement `cart.set_quantity` - set item quantity (alias/wrapper)
+- [ ] **TOOL-08**: Implement `cart.clear` - remove all items from cart
 
 ### Smart Defaults
 
@@ -45,7 +45,7 @@
 
 ## v2 Requirements
 
-(None — this is a focused refactor)
+(None - this is a focused refactor)
 
 ## Out of Scope
 
@@ -61,35 +61,35 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| REMV-01 | TBD | Pending |
-| REMV-02 | TBD | Pending |
-| REMV-03 | TBD | Pending |
-| REMV-04 | TBD | Pending |
-| REMV-05 | TBD | Pending |
-| REMV-06 | TBD | Pending |
-| REMV-07 | TBD | Pending |
-| REMV-08 | TBD | Pending |
-| REMV-09 | TBD | Pending |
-| REMV-10 | TBD | Pending |
-| TOOL-01 | TBD | Pending |
-| TOOL-02 | TBD | Pending |
-| TOOL-03 | TBD | Pending |
-| TOOL-04 | TBD | Pending |
-| TOOL-05 | TBD | Pending |
-| TOOL-06 | TBD | Pending |
-| TOOL-07 | TBD | Pending |
-| TOOL-08 | TBD | Pending |
-| DFLT-01 | TBD | Pending |
-| DFLT-02 | TBD | Pending |
-| DFLT-03 | TBD | Pending |
-| TEST-01 | TBD | Pending |
-| TEST-02 | TBD | Pending |
+| DFLT-01 | Phase 1 | Pending |
+| DFLT-02 | Phase 1 | Pending |
+| DFLT-03 | Phase 1 | Pending |
+| TOOL-01 | Phase 2 | Pending |
+| TOOL-02 | Phase 2 | Pending |
+| TOOL-03 | Phase 2 | Pending |
+| TOOL-04 | Phase 2 | Pending |
+| TOOL-05 | Phase 2 | Pending |
+| TOOL-06 | Phase 3 | Pending |
+| TOOL-07 | Phase 3 | Pending |
+| TOOL-08 | Phase 3 | Pending |
+| REMV-01 | Phase 4 | Pending |
+| REMV-02 | Phase 4 | Pending |
+| REMV-03 | Phase 4 | Pending |
+| REMV-04 | Phase 4 | Pending |
+| REMV-05 | Phase 4 | Pending |
+| REMV-06 | Phase 4 | Pending |
+| REMV-07 | Phase 4 | Pending |
+| REMV-08 | Phase 4 | Pending |
+| REMV-09 | Phase 4 | Pending |
+| REMV-10 | Phase 4 | Pending |
+| TEST-01 | Phase 4 | Pending |
+| TEST-02 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 23 total
-- Mapped to phases: 0
-- Unmapped: 23 ⚠️
+- Mapped to phases: 23
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-01-23*
-*Last updated: 2026-01-23 after initial definition*
+*Last updated: 2026-01-23 after roadmap creation*
