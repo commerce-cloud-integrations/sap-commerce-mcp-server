@@ -12,6 +12,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 load_dotenv()
 
 DEFAULT_OCC_BASE_URL = "https://localhost:9002/occ/v2"
+DEFAULT_BASE_SITE_ID = "apparel-uk"
+DEFAULT_USER_ID = "anonymous"
 
 
 class Settings(BaseSettings):
@@ -29,6 +31,20 @@ class Settings(BaseSettings):
     occ_retry_backoff_max_seconds: float = Field(
         10.0, alias="OCC_RETRY_BACKOFF_MAX_SECONDS", gt=0.0
     )
+    default_base_site_id: str = Field(
+        DEFAULT_BASE_SITE_ID,
+        alias="DEFAULT_BASE_SITE_ID",
+        validation_alias="DEFAULT_BASE_SITE_ID",
+        min_length=1,
+        description="Default base site ID for OCC operations.",
+    )
+    default_user_id: str = Field(
+        DEFAULT_USER_ID,
+        alias="DEFAULT_USER_ID",
+        validation_alias="DEFAULT_USER_ID",
+        min_length=1,
+        description="Default user ID for OCC operations.",
+    )
 
     oauth_token_url: AnyHttpUrl | None = Field(None, alias="OAUTH_TOKEN_URL")
     oauth_client_id: str | None = Field(None, alias="OAUTH_CLIENT_ID")
@@ -42,6 +58,8 @@ class Settings(BaseSettings):
         "oauth_client_id",
         "oauth_client_secret",
         "oauth_scope",
+        "default_base_site_id",
+        "default_user_id",
         mode="before",
     )
     @classmethod
