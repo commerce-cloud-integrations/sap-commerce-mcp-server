@@ -1,0 +1,95 @@
+# Requirements: SAP Commerce MCP Server — Cart Tool Refactor
+
+**Defined:** 2026-01-23
+**Core Value:** AI agents can perform e-commerce tasks through simple, high-level tool calls
+
+## v1 Requirements
+
+### Tool Removal
+
+- [ ] **REMV-01**: Remove `carts.list` tool
+- [ ] **REMV-02**: Remove `carts.create` tool (replaced by `cart.create`)
+- [ ] **REMV-03**: Remove `carts.get` tool (replaced by `cart.get`)
+- [ ] **REMV-04**: Remove `carts.delete` tool (replaced by `cart.delete`)
+- [ ] **REMV-05**: Remove `cartEntries.list` tool
+- [ ] **REMV-06**: Remove `cartEntries.add` tool (replaced by `cart.add_item`)
+- [ ] **REMV-07**: Remove `cartEntries.get` tool
+- [ ] **REMV-08**: Remove `cartEntries.update` tool
+- [ ] **REMV-09**: Remove `cartEntries.patch` tool (replaced by `cart.update_item`)
+- [ ] **REMV-10**: Remove `cartEntries.delete` tool (handled by `cart.update_item` with qty=0)
+
+### New Core Tools
+
+- [ ] **TOOL-01**: Implement `cart.get` — get current cart with entries and totals
+- [ ] **TOOL-02**: Implement `cart.create` — create new empty cart
+- [ ] **TOOL-03**: Implement `cart.add_item` — add product to cart (auto-creates cart if needed)
+- [ ] **TOOL-04**: Implement `cart.update_item` — update quantity or remove item (qty=0)
+- [ ] **TOOL-05**: Implement `cart.delete` — delete entire cart
+
+### New Convenience Tools
+
+- [ ] **TOOL-06**: Implement `cart.find_or_create` — get existing cart or create new one
+- [ ] **TOOL-07**: Implement `cart.set_quantity` — set item quantity (alias/wrapper)
+- [ ] **TOOL-08**: Implement `cart.clear` — remove all items from cart
+
+### Smart Defaults
+
+- [ ] **DFLT-01**: Add `DEFAULT_BASE_SITE_ID` to settings with env var support
+- [ ] **DFLT-02**: Add `DEFAULT_USER_ID` to settings (default: "anonymous")
+- [ ] **DFLT-03**: Make `cart_id` parameter default to "current" in all cart tools
+
+### Testing
+
+- [ ] **TEST-01**: Update integration tests for new semantic tools
+- [ ] **TEST-02**: Remove tests for deleted tools
+
+## v2 Requirements
+
+(None — this is a focused refactor)
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Checkout/payment tools | Separate milestone, complex OCC integration |
+| Order management tools | Separate milestone |
+| Wishlist tools | Lower priority, not core shopping flow |
+| Promotion/coupon tools | Requires additional OCC endpoints |
+| Backward compatibility | Clean break, remove old tools completely |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| REMV-01 | TBD | Pending |
+| REMV-02 | TBD | Pending |
+| REMV-03 | TBD | Pending |
+| REMV-04 | TBD | Pending |
+| REMV-05 | TBD | Pending |
+| REMV-06 | TBD | Pending |
+| REMV-07 | TBD | Pending |
+| REMV-08 | TBD | Pending |
+| REMV-09 | TBD | Pending |
+| REMV-10 | TBD | Pending |
+| TOOL-01 | TBD | Pending |
+| TOOL-02 | TBD | Pending |
+| TOOL-03 | TBD | Pending |
+| TOOL-04 | TBD | Pending |
+| TOOL-05 | TBD | Pending |
+| TOOL-06 | TBD | Pending |
+| TOOL-07 | TBD | Pending |
+| TOOL-08 | TBD | Pending |
+| DFLT-01 | TBD | Pending |
+| DFLT-02 | TBD | Pending |
+| DFLT-03 | TBD | Pending |
+| TEST-01 | TBD | Pending |
+| TEST-02 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 23 total
+- Mapped to phases: 0
+- Unmapped: 23 ⚠️
+
+---
+*Requirements defined: 2026-01-23*
+*Last updated: 2026-01-23 after initial definition*
