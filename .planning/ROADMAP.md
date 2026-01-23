@@ -53,7 +53,9 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 4. User can create empty cart with `cart.create` and delete cart with `cart.delete`
 
 **Plans:**
-- [ ] 02-01-PLAN.md — Implement 5 semantic cart.* tools (get, create, add_item, update_item, delete)
+- [x] 02-01-PLAN.md — Implement 5 semantic cart.* tools (get, create, add_item, update_item, delete)
+
+**Completed:** 2026-01-23
 
 ---
 
@@ -108,13 +110,13 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 | Phase | Name | Status | Plans | Requirements | Progress |
 |-------|------|--------|-------|--------------|----------|
 | 1 | Smart Defaults | Complete | 1/1 | DFLT-01, DFLT-02, DFLT-03 | 3/3 |
-| 2 | New Core Tools | Planned | 1 | TOOL-01 to TOOL-05 | 0/5 |
+| 2 | New Core Tools | Complete | 1/1 | TOOL-01 to TOOL-05 | 5/5 |
 | 3 | Convenience Tools | Not Started | 0 | TOOL-06 to TOOL-08 | 0/3 |
 | 4 | Cleanup | Not Started | 0 | REMV-01 to REMV-10, TEST-01, TEST-02 | 0/12 |
 
-**Total:** 3/23 requirements complete
+**Total:** 8/23 requirements complete
 
 ---
 
 *Roadmap created: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 2 planned)*
+*Last updated: 2026-01-23 (Phase 2 complete)*

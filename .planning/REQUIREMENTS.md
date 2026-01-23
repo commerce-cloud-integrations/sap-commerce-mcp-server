@@ -20,11 +20,11 @@
 
 ### New Core Tools
 
-- [ ] **TOOL-01**: Implement `cart.get` - get current cart with entries and totals
-- [ ] **TOOL-02**: Implement `cart.create` - create new empty cart
-- [ ] **TOOL-03**: Implement `cart.add_item` - add product to cart (auto-creates cart if needed)
-- [ ] **TOOL-04**: Implement `cart.update_item` - update quantity or remove item (qty=0)
-- [ ] **TOOL-05**: Implement `cart.delete` - delete entire cart
+- [x] **TOOL-01**: Implement `cart.get` - get current cart with entries and totals
+- [x] **TOOL-02**: Implement `cart.create` - create new empty cart
+- [x] **TOOL-03**: Implement `cart.add_item` - add product to cart (auto-creates cart if needed)
+- [x] **TOOL-04**: Implement `cart.update_item` - update quantity or remove item (qty=0)
+- [x] **TOOL-05**: Implement `cart.delete` - delete entire cart
 
 ### New Convenience Tools
 
@@ -64,11 +64,11 @@
 | DFLT-01 | Phase 1 | Complete |
 | DFLT-02 | Phase 1 | Complete |
 | DFLT-03 | Phase 1 | Complete |
-| TOOL-01 | Phase 2 | Pending |
-| TOOL-02 | Phase 2 | Pending |
-| TOOL-03 | Phase 2 | Pending |
-| TOOL-04 | Phase 2 | Pending |
-| TOOL-05 | Phase 2 | Pending |
+| TOOL-01 | Phase 2 | Complete |
+| TOOL-02 | Phase 2 | Complete |
+| TOOL-03 | Phase 2 | Complete |
+| TOOL-04 | Phase 2 | Complete |
+| TOOL-05 | Phase 2 | Complete |
 | TOOL-06 | Phase 3 | Pending |
 | TOOL-07 | Phase 3 | Pending |
 | TOOL-08 | Phase 3 | Pending |
@@ -92,4 +92,4 @@
 
 ---
 *Requirements defined: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 1 complete)*
+*Last updated: 2026-01-23 (Phase 2 complete)*
