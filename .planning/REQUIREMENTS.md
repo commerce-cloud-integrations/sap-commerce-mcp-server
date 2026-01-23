@@ -34,9 +34,9 @@
 
 ### Smart Defaults
 
-- [ ] **DFLT-01**: Add `DEFAULT_BASE_SITE_ID` to settings with env var support
-- [ ] **DFLT-02**: Add `DEFAULT_USER_ID` to settings (default: "anonymous")
-- [ ] **DFLT-03**: Make `cart_id` parameter default to "current" in all cart tools
+- [x] **DFLT-01**: Add `DEFAULT_BASE_SITE_ID` to settings with env var support
+- [x] **DFLT-02**: Add `DEFAULT_USER_ID` to settings (default: "anonymous")
+- [x] **DFLT-03**: Make `cart_id` parameter default to "current" in all cart tools
 
 ### Testing
 
@@ -61,9 +61,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DFLT-01 | Phase 1 | Pending |
-| DFLT-02 | Phase 1 | Pending |
-| DFLT-03 | Phase 1 | Pending |
+| DFLT-01 | Phase 1 | Complete |
+| DFLT-02 | Phase 1 | Complete |
+| DFLT-03 | Phase 1 | Complete |
 | TOOL-01 | Phase 2 | Pending |
 | TOOL-02 | Phase 2 | Pending |
 | TOOL-03 | Phase 2 | Pending |
@@ -92,4 +92,4 @@
 
 ---
 *Requirements defined: 2026-01-23*
-*Last updated: 2026-01-23 after roadmap creation*
+*Last updated: 2026-01-23 (Phase 1 complete)*
