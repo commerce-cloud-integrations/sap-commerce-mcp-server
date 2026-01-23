@@ -460,3 +460,46 @@ def register(server: FastMCP) -> None:
 
         await ctx.report_progress(3, total=3, message="Quantity updated")
         return result
+
+    @server.tool("cart.clear", description="Remove all items from cart while keeping the cart.")
+    async def cart_clear(
+        ctx: Context,
+        base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
+        cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
+        user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
+    ) -> JsonObject:
+        """Remove all entries from the cart, leaving an empty cart."""
+        await ctx.report_progress(0, total=2, message="Fetching cart")
+
+        try:
+            cart = await occ_client.get_cart(base_site_id, user_id, cart_id)
+        except OccApiError as error:
+            if error.status_code == 404 and cart_id == "current":
+                # No cart - create empty one
+                await ctx.report_progress(1, total=2, message="Creating empty cart")
+                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                await ctx.report_progress(2, total=2, message="Done")
+                return new_cart
+            await handle_occ_error(ctx, "cart.clear", error)
+            raise
+
+        entries = cart.get("entries", [])
+        if not entries:
+            await ctx.report_progress(2, total=2, message="Cart already empty")
+            return cart
+
+        await ctx.report_progress(1, total=2, message=f"Clearing {len(entries)} item(s)")
+
+        # Delete each entry
+        entry_numbers = [str(e.get("entryNumber")) for e in entries if "entryNumber" in e]
+        for entry_number in entry_numbers:
+            try:
+                await occ_client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
+            except OccApiError:
+                # Continue on error - partial clear acceptable
+                pass
+
+        # Return final cart state
+        result = await occ_client.get_cart(base_site_id, user_id, cart_id)
+        await ctx.report_progress(2, total=2, message="Cart cleared")
+        return result
