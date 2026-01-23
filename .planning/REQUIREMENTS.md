@@ -28,9 +28,9 @@
 
 ### New Convenience Tools
 
-- [ ] **TOOL-06**: Implement `cart.find_or_create` - get existing cart or create new one
-- [ ] **TOOL-07**: Implement `cart.set_quantity` - set item quantity (alias/wrapper)
-- [ ] **TOOL-08**: Implement `cart.clear` - remove all items from cart
+- [x] **TOOL-06**: Implement `cart.find_or_create` - get existing cart or create new one
+- [x] **TOOL-07**: Implement `cart.set_quantity` - set item quantity (alias/wrapper)
+- [x] **TOOL-08**: Implement `cart.clear` - remove all items from cart
 
 ### Smart Defaults
 
@@ -69,9 +69,9 @@
 | TOOL-03 | Phase 2 | Complete |
 | TOOL-04 | Phase 2 | Complete |
 | TOOL-05 | Phase 2 | Complete |
-| TOOL-06 | Phase 3 | Pending |
-| TOOL-07 | Phase 3 | Pending |
-| TOOL-08 | Phase 3 | Pending |
+| TOOL-06 | Phase 3 | Complete |
+| TOOL-07 | Phase 3 | Complete |
+| TOOL-08 | Phase 3 | Complete |
 | REMV-01 | Phase 4 | Pending |
 | REMV-02 | Phase 4 | Pending |
 | REMV-03 | Phase 4 | Pending |
@@ -92,4 +92,4 @@
 
 ---
 *Requirements defined: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 2 complete)*
+*Last updated: 2026-01-23 (Phase 3 complete)*

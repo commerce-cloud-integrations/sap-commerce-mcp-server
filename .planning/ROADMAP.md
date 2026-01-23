@@ -76,7 +76,9 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 3. User can call `cart.clear` to empty all items from cart while keeping the cart itself
 
 **Plans:**
-- [ ] 03-01-PLAN.md — Implement 3 convenience cart.* tools (find_or_create, set_quantity, clear)
+- [x] 03-01-PLAN.md — Implement 3 convenience cart.* tools (find_or_create, set_quantity, clear)
+
+**Completed:** 2026-01-23
 
 ---
 
@@ -114,12 +116,12 @@ Refactor 10 CRUD-oriented cart tools into 8 semantic, task-oriented tools. Phase
 |-------|------|--------|-------|--------------|----------|
 | 1 | Smart Defaults | Complete | 1/1 | DFLT-01, DFLT-02, DFLT-03 | 3/3 |
 | 2 | New Core Tools | Complete | 1/1 | TOOL-01 to TOOL-05 | 5/5 |
-| 3 | Convenience Tools | Planned | 1 | TOOL-06 to TOOL-08 | 0/3 |
+| 3 | Convenience Tools | Complete | 1/1 | TOOL-06 to TOOL-08 | 3/3 |
 | 4 | Cleanup | Not Started | 0 | REMV-01 to REMV-10, TEST-01, TEST-02 | 0/12 |
 
-**Total:** 8/23 requirements complete
+**Total:** 11/23 requirements complete
 
 ---
 
 *Roadmap created: 2026-01-23*
-*Last updated: 2026-01-23 (Phase 3 planned)*
+*Last updated: 2026-01-23 (Phase 3 complete)*
