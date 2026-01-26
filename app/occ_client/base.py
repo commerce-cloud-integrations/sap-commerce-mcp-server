@@ -280,6 +280,7 @@ class OccClientBase:
             base_url=str(settings.occ_base_url),
             timeout=timeout,
             headers={"Accept": settings.occ_accept},
+            verify=settings.occ_verify_ssl,
         )
 
     def _ensure_client(self) -> None:

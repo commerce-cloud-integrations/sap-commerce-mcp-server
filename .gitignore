@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 sap_commerce_mcp.egg-info/
 .idea
+.env
+test_local*.py
+test_mcp*.py
+test_guest*.py
+test_delete*.py
+test_full*.py

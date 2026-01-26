@@ -1009,7 +1009,7 @@ wheels = [
 ]
 
 [[package]]
-name = "sap-commerce-mcp"
+name = "sap-commerce-mcp-server"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

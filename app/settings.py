@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     oauth_client_id: str | None = Field(None, alias="OAUTH_CLIENT_ID")
     oauth_client_secret: str | None = Field(None, alias="OAUTH_CLIENT_SECRET")
     oauth_scope: str | None = Field(None, alias="OAUTH_SCOPE")
+    occ_verify_ssl: bool = Field(True, alias="OCC_VERIFY_SSL")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
