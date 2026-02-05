@@ -27,7 +27,10 @@ async def lifespan(_: FastMCP) -> AsyncIterator[None]:
 
 mcp = FastMCP(
     "sap-commerce-occ",
-    instructions="Interact with SAP Commerce OCC discovery endpoints.",
+    instructions=(
+        "Interact with SAP Commerce OCC and ASM endpoints for discovery, products, stores, "
+        "carts, and customer support workflows."
+    ),
     lifespan=lifespan,
 )
 

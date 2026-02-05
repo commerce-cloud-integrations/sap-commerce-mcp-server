@@ -20,7 +20,7 @@ from .integration_utils import (
 async def test_cart_lifecycle_flow() -> None:
     """Create an anonymous cart, manipulate entries, and verify results."""
 
-    reset_occ_client()
+    await reset_occ_client()
     client = Client(mcp)
 
     try:

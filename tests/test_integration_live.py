@@ -18,7 +18,7 @@ from .integration_utils import (
 async def test_mcp_live_discovery_flow() -> None:
     """Exercise the discovery endpoints against the live OCC service."""
 
-    reset_occ_client()
+    await reset_occ_client()
     client = Client(mcp)
 
     try:

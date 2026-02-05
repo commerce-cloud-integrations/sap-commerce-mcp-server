@@ -7,8 +7,7 @@ from typing import Any, Dict, List
 from fastmcp.client.client import CallToolResult
 from fastmcp.exceptions import ToolError
 
-import app.occ_client as occ_module
-from app.occ_client import OccClient
+from app.occ_client.manager import occ_client_manager
 
 TARGET_BASE_SITE = "apparel-uk"
 
@@ -129,10 +128,9 @@ async def gather_product_context(
     }
 
 
-def reset_occ_client() -> None:
-    """Reinitialize the global OCC client to ensure a fresh HTTP session."""
-
-    occ_module.occ_client = OccClient()
+async def reset_occ_client() -> None:
+    """Close cached OCC clients to ensure a fresh HTTP session."""
+    await occ_client_manager.aclose()
 
 
 async def list_base_site_ids(client) -> List[str]:
