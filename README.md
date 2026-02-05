@@ -16,6 +16,7 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
 - Product detail + stock lookup helpers to support agent-assisted merchandising tasks.
 - Cart and cart-entry operations for both authenticated and anonymous users.
 - ASM Customer 360 and customer search endpoints for support-focused agents.
+- ASM cart binding with server-side impersonation state for customer session workflows.
 - FastMCP transport over stdio (`python -m app.server`) and SSE (`fastmcp serve app/server.py --sse :8080`).
 - Configurable base URL, fields, media type, and timeouts via environment variables (see `.env.example`).
 - Docker and Docker Compose support for containerized deployments.

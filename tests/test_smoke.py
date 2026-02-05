@@ -36,6 +36,7 @@ def test_tools_registered() -> None:
         "asm.customers.search",
         "asm.customers.suggest",
         "asm.cart.bind",
+        "asm.session.end",
         "cart.get",
         "cart.create",
         "cart.add_item",

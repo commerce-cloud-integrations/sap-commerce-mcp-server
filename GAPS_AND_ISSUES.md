@@ -72,9 +72,9 @@ Files: `app/settings.py`, `.env.example`, `README.md`.
 ## Not Implemented (Design vs. Current Code)
 1. Checkout flow tools for delivery address, delivery mode, guest email, and place order. `[TODO]`
 2. Payment integration (Stripe or SAP PaymentDetails workflow). `[TODO]`
-3. ASM impersonation lifecycle (bind cart, end session). `[PARTIAL]`
+3. ASM impersonation lifecycle (bind cart, end session). `[COMPLETED]`
 4. MCP‑level authentication/authorization and audit controls. `[TODO]`
-5. Client‑scoped session management for carts and ASM context. `[PARTIAL]`
+5. Client‑scoped session management for carts and ASM context. `[COMPLETED]`
 
 ## Recommendations (High Level)
 1. Fix critical documentation asset and update smoke test expectations.

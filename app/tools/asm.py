@@ -42,6 +42,17 @@ def register(server: FastMCP) -> None:
     def _cart_key(base_site_id: str, user_id: str) -> str:
         return f"{base_site_id}:{user_id}"
 
+    def _get_cart_ids(ctx: Context) -> dict[str, str]:
+        cart_ids = _get_state_value(ctx, "cart_ids")
+        if isinstance(cart_ids, dict):
+            return cart_ids
+        return {}
+
+    def _store_cart_id(ctx: Context, base_site_id: str, user_id: str, cart_id: str) -> None:
+        cart_ids = _get_cart_ids(ctx)
+        cart_ids[_cart_key(base_site_id, user_id)] = cart_id
+        _set_state_value(ctx, "cart_ids", cart_ids)
+
     def _lookup_cart_id(ctx: Context, base_site_id: str, user_id: str) -> str | None:
         cart_ids = _get_state_value(ctx, "cart_ids")
         if isinstance(cart_ids, dict):
@@ -200,5 +211,32 @@ def register(server: FastMCP) -> None:
             await handle_occ_error(ctx, "asm.cart.bind", error)
         _set_state_value(ctx, "impersonated_customer_id", customer_id)
         _set_state_value(ctx, "impersonated_cart_id", resolved_cart_id)
+        _set_state_value(ctx, "impersonated_base_site_id", base_site_id)
+        _store_cart_id(ctx, base_site_id, customer_id, resolved_cart_id)
         await ctx.report_progress(1, total=1, message="Cart bound to customer")
         return payload
+
+    @server.tool(
+        "asm.session.end",
+        description="Clear the current ASM impersonation session for this MCP context.",
+    )
+    async def asm_session_end(
+        ctx: Context,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=1, message="Ending ASM session")
+        customer_id = _get_state_value(ctx, "impersonated_customer_id")
+        cart_id = _get_state_value(ctx, "impersonated_cart_id")
+        base_site_id = _get_state_value(ctx, "impersonated_base_site_id")
+        if customer_id:
+            _set_state_value(ctx, "impersonated_customer_id", None)
+        if cart_id:
+            _set_state_value(ctx, "impersonated_cart_id", None)
+        if base_site_id:
+            _set_state_value(ctx, "impersonated_base_site_id", None)
+        await ctx.report_progress(1, total=1, message="ASM session ended")
+        return {
+            "ended": bool(customer_id or cart_id),
+            "customer_id": customer_id,
+            "cart_id": cart_id,
+            "base_site_id": base_site_id,
+        }
