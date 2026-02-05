@@ -248,11 +248,16 @@ class OccClientBase:
 
             auth = (settings.oauth_client_id or "", settings.oauth_client_secret or "")
 
-            response = await self._client.post(
-                str(settings.oauth_token_url),
-                data=data,
-                auth=auth,
-            )
+            try:
+                response = await self._client.post(
+                    str(settings.oauth_token_url),
+                    data=data,
+                    auth=auth,
+                )
+            except httpx.TransportError as exc:
+                raise OccApiError(
+                    f"Transport error while requesting OAuth token: {exc}"
+                ) from exc
             if response.status_code >= 400:
                 raise OccApiError(
                     "Failed to obtain OAuth token",
@@ -260,13 +265,23 @@ class OccClientBase:
                     payload=self._extract_error_payload(response),
                 )
 
-            payload = response.json()
+            try:
+                payload = response.json()
+            except ValueError as exc:
+                raise OccApiError(
+                    "Failed to decode OAuth token response",
+                    status_code=response.status_code,
+                    payload=response.text,
+                ) from exc
             access_token = payload.get("access_token")
             expires_in = payload.get("expires_in", 0)
             if not access_token:
                 raise OccApiError("OAuth token response missing access_token", payload=payload)
 
-            expires_at = datetime.now(UTC) + timedelta(seconds=int(expires_in or 0))
+            try:
+                expires_at = datetime.now(UTC) + timedelta(seconds=int(expires_in or 0))
+            except (TypeError, ValueError):
+                expires_at = datetime.now(UTC)
             self._cached_token = (access_token, expires_at)
             return access_token
 

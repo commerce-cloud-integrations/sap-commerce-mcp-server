@@ -32,7 +32,7 @@ Files: `app/tools/carts.py`.
 If the fallback cart creation returns neither `guid` nor `code`, `payload` is never assigned and the tool returns an undefined variable.
 Files: `app/tools/carts.py`.
 
-6. **OAuth error handling is incomplete** `[TODO]`
+6. **OAuth error handling is incomplete** `[COMPLETED]`
 Token fetch does not guard against transport errors or invalid JSON. Failures can escape as raw exceptions instead of `OccApiError`, bypassing `handle_occ_error`.
 Files: `app/occ_client/base.py`.
 
