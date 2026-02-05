@@ -143,6 +143,7 @@ def register(server: FastMCP) -> None:
     ) -> JsonObject:
         await ctx.report_progress(0, total=2, message="Adding item to cart")
         client = occ_client_manager.get(ctx)
+        payload: JsonObject | None = None
         try:
             resolved_cart_id = await _resolve_cart_id(ctx, client, base_site_id, user_id, cart_id)
             await client.add_cart_entry(
@@ -151,6 +152,7 @@ def register(server: FastMCP) -> None:
                 resolved_cart_id,
                 payload={"product": {"code": product_code}, "quantity": quantity},
             )
+            payload = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         except OccApiError as error:
             # Auto-create cart if 404 on "current" cart
             if error.status_code in {401, 404} and user_id == "anonymous":
@@ -159,24 +161,27 @@ def register(server: FastMCP) -> None:
                 try:
                     new_cart = await client.create_cart(base_site_id, user_id)
                     new_cart_id = new_cart.get("guid") or new_cart.get("code")
-                    if new_cart_id:
-                        _store_cart_id(ctx, base_site_id, user_id, new_cart_id)
-                        resolved_cart_id = new_cart_id
-                        await client.add_cart_entry(
-                            base_site_id,
-                            user_id,
-                            new_cart_id,
-                            payload={"product": {"code": product_code}, "quantity": quantity},
-                        )
+                    if not new_cart_id:
+                        raise ToolError("Created anonymous cart without a guid/code.")
+                    _store_cart_id(ctx, base_site_id, user_id, new_cart_id)
+                    resolved_cart_id = new_cart_id
+                    await client.add_cart_entry(
+                        base_site_id,
+                        user_id,
+                        new_cart_id,
+                        payload={"product": {"code": product_code}, "quantity": quantity},
+                    )
+                    payload = await client.get_cart(base_site_id, user_id, new_cart_id)
                 except OccApiError as create_error:
                     await handle_occ_error(ctx, "cart.add_item", create_error)
                     raise
             else:
                 await handle_occ_error(ctx, "cart.add_item", error)
                 raise
+        if payload is None:
+            raise ToolError("Failed to add item to cart.")
         if user_id == "anonymous":
             _store_cart_id(ctx, base_site_id, user_id, resolved_cart_id)
-        payload = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         await ctx.report_progress(2, total=2, message="Item added to cart")
         return payload
 

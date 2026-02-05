@@ -28,7 +28,7 @@ Files: `app/tools/carts.py`, `LOCAL_TESTING_SUMMARY.md`.
 Some cart tools return a full cart, others return a cart modification, and others return metadata. For example, `cart.update_item` returns cart data on delete but modification data on update. `cart.set_quantity` can return cart, modification, or add response. This is brittle for clients.
 Files: `app/tools/carts.py`.
 
-5. **Potential `UnboundLocalError` in `cart.add_item`** `[TODO]`
+5. **Potential `UnboundLocalError` in `cart.add_item`** `[COMPLETED]`
 If the fallback cart creation returns neither `guid` nor `code`, `payload` is never assigned and the tool returns an undefined variable.
 Files: `app/tools/carts.py`.
 
