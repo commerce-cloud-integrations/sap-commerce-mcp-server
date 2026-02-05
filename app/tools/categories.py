@@ -17,6 +17,71 @@ from .common import handle_occ_error
 def register(server: FastMCP) -> None:
     """Register category tools on the server."""
 
+    @server.resource(
+        "resource://occ/categories/products",
+        name="occ/categories/products",
+        description="Fetch products for a category within a base site.",
+    )
+    async def categories_products_resource(
+        ctx: Context,
+        base_site_id: Annotated[
+            str,
+            Field(description="The OCC base site identifier.", min_length=1, examples=["electronics"]),
+        ],
+        category_id: Annotated[
+            str,
+            Field(description="Category identifier to browse.", min_length=1, examples=["cameras"]),
+        ],
+        current_page: Annotated[
+            int,
+            Field(
+                description="Zero-based page index.",
+                ge=0,
+                examples=[0],
+            ),
+        ] = 0,
+        page_size: Annotated[
+            int,
+            Field(
+                description="Number of products per page (1-100).",
+                ge=1,
+                le=100,
+                examples=[20],
+            ),
+        ] = 20,
+        sort: Annotated[
+            str | None,
+            Field(
+                description="Sort expression supported by OCC (e.g. 'name:asc').",
+                examples=["name:asc"],
+            ),
+        ] = None,
+        query: Annotated[
+            str | None,
+            Field(
+                description="Optional free-text filter applied within the category.",
+                examples=["camera"],
+            ),
+        ] = None,
+        fields: Annotated[
+            str | None,
+            Field(
+                description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS).",
+                examples=["DEFAULT"],
+            ),
+        ] = None,
+    ) -> JsonObject:
+        client = occ_client_manager.get(ctx)
+        return await client.get_products_by_category(
+            base_site_id=base_site_id,
+            category_id=category_id,
+            current_page=current_page,
+            page_size=page_size,
+            sort=sort,
+            query=query,
+            fields=fields,
+        )
+
     @server.tool("categories.products", description="Fetch products for a category within a base site.")
     async def categories_products(
         ctx: Context,

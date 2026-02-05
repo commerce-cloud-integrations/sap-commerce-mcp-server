@@ -16,6 +16,24 @@ from .common import handle_occ_error
 def register(server: FastMCP) -> None:
     """Register base site tools with the FastMCP server."""
 
+    @server.resource(
+        "resource://occ/basesites",
+        name="occ/basesites",
+        description="List OCC base sites using the configured base URL.",
+    )
+    async def basesites_resource(
+        ctx: Context,
+        fields: Annotated[
+            str | None,
+            Field(
+                description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS).",
+                examples=["DEFAULT"],
+            ),
+        ] = None,
+    ) -> JsonObject:
+        client = occ_client_manager.get(ctx)
+        return await client.get_basesites(fields)
+
     @server.tool("basesites.list", description="List OCC base sites using the configured base URL.")
     async def basesites_list(
         ctx: Context,
