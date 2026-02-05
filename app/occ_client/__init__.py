@@ -8,6 +8,7 @@ from .basesites import BaseSitesMixin
 from .carts import CartsMixin
 from .catalogs import CatalogsMixin
 from .categories import CategoriesMixin
+from .checkout import CheckoutMixin
 from .products import ProductsMixin
 from .stores import StoresMixin
 
@@ -16,6 +17,7 @@ class OccClient(
     BaseSitesMixin,
     CatalogsMixin,
     CategoriesMixin,
+    CheckoutMixin,
     ProductsMixin,
     AsmMixin,
     CartsMixin,

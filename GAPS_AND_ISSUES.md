@@ -8,7 +8,7 @@ This document captures a comprehensive review of the current implementation, hig
 FastMCP server implementation under `app/`, supporting tools in `app/tools/` and OCC client mixins in `app/occ_client/`, with validation against `README.md`, `DESIGN.md`, and `LOCAL_TESTING_SUMMARY.md`.
 
 ## Executive Summary
-The core discovery and cart tooling is implemented, but there were critical gaps around documentation assets, session isolation, and the “current cart” flow for anonymous users. Product search and ASM cart binding are now implemented; checkout flow and payment remain unimplemented. Several tool behaviors are inconsistent or brittle, which will impact client integrations.
+The core discovery and cart tooling is implemented, but there were critical gaps around documentation assets, session isolation, and the “current cart” flow for anonymous users. Product search, ASM cart binding, and checkout flow are now implemented; payment integration remains unimplemented. Several tool behaviors are inconsistent or brittle, which will impact client integrations.
 
 ## Critical (P0)
 1. **Missing OCC docs asset breaks server resource and tests** `[COMPLETED]`
@@ -70,15 +70,12 @@ Files: `app/tools/*.py`, `DESIGN.md`.
 Files: `app/settings.py`, `.env.example`, `README.md`.
 
 ## Not Implemented (Design vs. Current Code)
-1. Checkout flow tools for delivery address, delivery mode, guest email, and place order. `[TODO]`
+1. Checkout flow tools for delivery address, delivery mode, guest email, and place order. `[COMPLETED]`
 2. Payment integration (Stripe or SAP PaymentDetails workflow). `[TODO]`
 3. ASM impersonation lifecycle (bind cart, end session). `[COMPLETED]`
 4. MCP‑level authentication/authorization and audit controls. `[COMPLETED]`
 5. Client‑scoped session management for carts and ASM context. `[COMPLETED]`
 
 ## Recommendations (High Level)
-1. Fix critical documentation asset and update smoke test expectations.
-2. Implement per‑client session state and cart ID tracking, or remove “current” defaults for anonymous usage.
-3. Normalize cart tool responses to a consistent shape.
-4. Add missing endpoints: product search and ASM impersonation/bind cart.
-5. Align instructions and config defaults with actual behavior.
+1. Implement payment integration (Stripe or SAP PaymentDetails workflow).
+2. Add checkout safeguards (e.g., inventory validation, payment verification) before order placement.

@@ -15,6 +15,7 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
 - Discovery suite that lists base sites, store locations, catalogs, catalog versions, and category products.
 - Product detail + stock lookup helpers to support agent-assisted merchandising tasks.
 - Cart and cart-entry operations for both authenticated and anonymous users.
+- Checkout orchestration (`checkout.run`) to set email, delivery address/mode, payment, and optionally place orders.
 - ASM Customer 360 and customer search endpoints for support-focused agents.
 - ASM cart binding with server-side impersonation state for customer session workflows.
 - FastMCP transport over stdio (`python -m app.server`) and SSE (`fastmcp serve app/server.py --sse :8080`).
@@ -103,6 +104,16 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
   - [x] `POST /{baseSiteId}/users/{userId}/carts`
   - [x] `GET /{baseSiteId}/users/{userId}/carts/{cartId}`
   - [x] `DELETE /{baseSiteId}/users/{userId}/carts/{cartId}`
+  - [x] `POST /{baseSiteId}/users/{userId}/carts/{cartId}/addresses/delivery`
+  - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/addresses/delivery`
+  - [x] `DELETE /{baseSiteId}/users/{userId}/carts/{cartId}/addresses/delivery`
+  - [x] `GET /{baseSiteId}/users/{userId}/carts/{cartId}/deliverymodes`
+  - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/deliverymode`
+  - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/email`
+  - [x] `POST /{baseSiteId}/users/{userId}/carts/{cartId}/paymentdetails`
+  - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/paymentdetails`
+  - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/paymenttype`
+  - [x] `POST /{baseSiteId}/users/{userId}/carts/{cartId}/validate`
 - **Cart Entries**
   - [x] `GET /{baseSiteId}/users/{userId}/carts/{cartId}/entries`
   - [x] `POST /{baseSiteId}/users/{userId}/carts/{cartId}/entries`
@@ -110,6 +121,8 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
   - [x] `PUT /{baseSiteId}/users/{userId}/carts/{cartId}/entries/{entryNumber}`
   - [x] `PATCH /{baseSiteId}/users/{userId}/carts/{cartId}/entries/{entryNumber}`
   - [x] `DELETE /{baseSiteId}/users/{userId}/carts/{cartId}/entries/{entryNumber}`
+- **Orders**
+  - [x] `POST /{baseSiteId}/users/{userId}/orders`
 - **ASM**
   - [x] `POST /{baseSiteId}/users/{userId}/customer360`
   - [x] `POST /customers`

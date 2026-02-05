@@ -9,6 +9,7 @@ from .basesites import register as register_basesite_tools
 from .carts import register as register_cart_tools
 from .catalogs import register as register_catalog_tools
 from .categories import register as register_category_tools
+from .checkout import register as register_checkout_tools
 from .products import register as register_product_tools
 from .stores import register as register_store_tools
 
@@ -22,3 +23,4 @@ def register_all(server: FastMCP) -> None:
     register_store_tools(server)
     register_asm_tools(server)
     register_cart_tools(server)
+    register_checkout_tools(server)
