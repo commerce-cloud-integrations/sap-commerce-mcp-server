@@ -11,7 +11,7 @@ from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -71,8 +71,9 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "categories.products")
         client = occ_client_manager.get(ctx)
-        return await client.get_products_by_category(
+        payload = await client.get_products_by_category(
             base_site_id=base_site_id,
             category_id=category_id,
             current_page=current_page,
@@ -81,6 +82,17 @@ def register(server: FastMCP) -> None:
             query=query,
             fields=fields,
         )
+        await audit_event(
+            ctx,
+            "categories.products",
+            {
+                "base_site_id": base_site_id,
+                "category_id": category_id,
+                "current_page": current_page,
+                "page_size": page_size,
+            },
+        )
+        return payload
 
     @server.tool("categories.products", description="Fetch products for a category within a base site.")
     async def categories_products(
@@ -132,6 +144,7 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "categories.products")
         await ctx.report_progress(
             0,
             total=3,
@@ -166,4 +179,5 @@ def register(server: FastMCP) -> None:
         await ctx.report_progress(2, total=3, message="Processing OCC response")
         await ctx.report_progress(3, total=3, message="Retrieved category products")
         await ctx.info("categories.products completed", extra=params)
+        await audit_event(ctx, "categories.products", params)
         return payload

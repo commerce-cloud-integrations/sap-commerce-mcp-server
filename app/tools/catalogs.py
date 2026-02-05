@@ -11,7 +11,7 @@ from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -36,8 +36,11 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogs.list")
         client = occ_client_manager.get(ctx)
-        return await client.get_catalogs(base_site_id, fields)
+        payload = await client.get_catalogs(base_site_id, fields)
+        await audit_event(ctx, "catalogs.list", {"base_site_id": base_site_id})
+        return payload
 
     @server.tool("catalogs.list", description="List catalogs for a given base site.")
     async def catalogs_list(
@@ -54,6 +57,7 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogs.list")
         await ctx.report_progress(0, total=1, message=f"Fetching catalogs for base site '{base_site_id}'")
         client = occ_client_manager.get(ctx)
         try:
@@ -61,6 +65,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogs.list", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalogs")
+        await audit_event(ctx, "catalogs.list", {"base_site_id": base_site_id})
         return payload
 
     @server.resource(
@@ -86,8 +91,13 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogs.get")
         client = occ_client_manager.get(ctx)
-        return await client.get_catalog(base_site_id, catalog_id, fields)
+        payload = await client.get_catalog(base_site_id, catalog_id, fields)
+        await audit_event(
+            ctx, "catalogs.get", {"base_site_id": base_site_id, "catalog_id": catalog_id}
+        )
+        return payload
 
     @server.tool("catalogs.get", description="Fetch a single catalog for a base site.")
     async def catalogs_get(
@@ -108,6 +118,7 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogs.get")
         await ctx.report_progress(
             0,
             total=1,
@@ -119,6 +130,9 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogs.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalog")
+        await audit_event(
+            ctx, "catalogs.get", {"base_site_id": base_site_id, "catalog_id": catalog_id}
+        )
         return payload
 
     @server.resource(
@@ -148,8 +162,19 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogVersions.get")
         client = occ_client_manager.get(ctx)
-        return await client.get_catalog_version(base_site_id, catalog_id, catalog_version_id, fields)
+        payload = await client.get_catalog_version(base_site_id, catalog_id, catalog_version_id, fields)
+        await audit_event(
+            ctx,
+            "catalogVersions.get",
+            {
+                "base_site_id": base_site_id,
+                "catalog_id": catalog_id,
+                "catalog_version_id": catalog_version_id,
+            },
+        )
+        return payload
 
     @server.tool("catalogVersions.get", description="Fetch a specific catalog version for a catalog.")
     async def catalog_versions_get(
@@ -174,6 +199,7 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "catalogVersions.get")
         await ctx.report_progress(
             0,
             total=1,
@@ -188,4 +214,13 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogVersions.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalog version")
+        await audit_event(
+            ctx,
+            "catalogVersions.get",
+            {
+                "base_site_id": base_site_id,
+                "catalog_id": catalog_id,
+                "catalog_version_id": catalog_version_id,
+            },
+        )
         return payload

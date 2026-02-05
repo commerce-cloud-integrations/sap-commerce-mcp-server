@@ -13,7 +13,7 @@ from app.occ_client.manager import occ_client_manager
 from app.settings import settings
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -133,6 +133,7 @@ def register(server: FastMCP) -> None:
         cart_id: Annotated[str, Field(description="Cart identifier.")] = "current",
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
+        await require_auth(ctx, "cart.get")
         await ctx.report_progress(0, total=1, message="Fetching cart")
         client = occ_client_manager.get(ctx)
         try:
@@ -153,6 +154,11 @@ def register(server: FastMCP) -> None:
         if resolved_cart_id != "current":
             _store_cart_id(ctx, base_site_id, effective_user_id, resolved_cart_id)
         await ctx.report_progress(1, total=1, message="Cart retrieved")
+        await audit_event(
+            ctx,
+            "cart.get",
+            {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": resolved_cart_id},
+        )
         return payload
 
     @server.tool("cart.create", description="Create a new empty cart.")
@@ -161,6 +167,7 @@ def register(server: FastMCP) -> None:
         base_site_id: Annotated[str, Field(description="Base site identifier.")] = settings.default_base_site_id,
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
+        await require_auth(ctx, "cart.create")
         await ctx.report_progress(0, total=1, message="Creating cart")
         client = occ_client_manager.get(ctx)
         effective_user_id, _ = _apply_impersonation(
@@ -177,6 +184,11 @@ def register(server: FastMCP) -> None:
         if new_cart_id:
             _store_cart_id(ctx, base_site_id, effective_user_id, new_cart_id)
         await ctx.report_progress(1, total=1, message="Cart created")
+        await audit_event(
+            ctx,
+            "cart.create",
+            {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": new_cart_id},
+        )
         return payload
 
     @server.tool("cart.add_item", description="Add a product to the current cart, creating a cart if needed.")
@@ -188,6 +200,7 @@ def register(server: FastMCP) -> None:
         cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
+        await require_auth(ctx, "cart.add_item")
         await ctx.report_progress(0, total=2, message="Adding item to cart")
         client = occ_client_manager.get(ctx)
         payload: JsonObject | None = None
@@ -236,6 +249,17 @@ def register(server: FastMCP) -> None:
         if resolved_cart_id != "current":
             _store_cart_id(ctx, base_site_id, effective_user_id, resolved_cart_id)
         await ctx.report_progress(2, total=2, message="Item added to cart")
+        await audit_event(
+            ctx,
+            "cart.add_item",
+            {
+                "base_site_id": base_site_id,
+                "user_id": effective_user_id,
+                "cart_id": resolved_cart_id,
+                "product_code": product_code,
+                "quantity": quantity,
+            },
+        )
         return payload
 
     @server.tool("cart.update_item", description="Update cart entry quantity or remove item (set quantity to 0).")
@@ -247,6 +271,7 @@ def register(server: FastMCP) -> None:
         cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
+        await require_auth(ctx, "cart.update_item")
         await ctx.report_progress(0, total=1, message="Updating cart entry")
         client = occ_client_manager.get(ctx)
         try:
@@ -281,6 +306,17 @@ def register(server: FastMCP) -> None:
         if resolved_cart_id != "current":
             _store_cart_id(ctx, base_site_id, effective_user_id, resolved_cart_id)
         await ctx.report_progress(1, total=1, message="Entry updated")
+        await audit_event(
+            ctx,
+            "cart.update_item",
+            {
+                "base_site_id": base_site_id,
+                "user_id": effective_user_id,
+                "cart_id": resolved_cart_id,
+                "entry_number": entry_number,
+                "quantity": quantity,
+            },
+        )
         return payload
 
     @server.tool("cart.delete", description="Delete the entire cart.")
@@ -290,6 +326,7 @@ def register(server: FastMCP) -> None:
         cart_id: Annotated[str, Field(description="Cart identifier (defaults to 'current').")] = "current",
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> dict[str, Any]:
+        await require_auth(ctx, "cart.delete")
         await ctx.report_progress(0, total=1, message="Deleting cart")
         client = occ_client_manager.get(ctx)
         try:
@@ -305,6 +342,11 @@ def register(server: FastMCP) -> None:
             raise
         _clear_cart_id(ctx, base_site_id, effective_user_id)
         await ctx.report_progress(1, total=1, message="Cart deleted")
+        await audit_event(
+            ctx,
+            "cart.delete",
+            {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": resolved_cart_id},
+        )
         return metadata
 
     @server.tool("cart.find_or_create", description="Get existing cart or create a new one.")
@@ -314,6 +356,7 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         """Return the current cart if it exists, otherwise create a new cart."""
+        await require_auth(ctx, "cart.find_or_create")
         await ctx.report_progress(0, total=2, message="Checking for existing cart")
         client = occ_client_manager.get(ctx)
         effective_user_id, _ = _apply_impersonation(
@@ -348,6 +391,11 @@ def register(server: FastMCP) -> None:
             if cart_id_from_payload:
                 _store_cart_id(ctx, base_site_id, effective_user_id, cart_id_from_payload)
             await ctx.report_progress(2, total=2, message="Using existing cart")
+            await audit_event(
+                ctx,
+                "cart.find_or_create",
+                {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": cart_id_from_payload},
+            )
             return payload
         except OccApiError as error:
             if error.status_code == 404:
@@ -361,6 +409,11 @@ def register(server: FastMCP) -> None:
                 if new_cart_id:
                     _store_cart_id(ctx, base_site_id, effective_user_id, new_cart_id)
                 await ctx.report_progress(2, total=2, message="Cart created")
+                await audit_event(
+                    ctx,
+                    "cart.find_or_create",
+                    {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": new_cart_id},
+                )
                 return new_cart
             await handle_occ_error(ctx, "cart.find_or_create", error)
             raise
@@ -375,6 +428,7 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         """Set product to exact quantity. Adds product if missing, removes if qty=0."""
+        await require_auth(ctx, "cart.set_quantity")
         await ctx.report_progress(0, total=3, message="Finding cart and product entry")
         client = occ_client_manager.get(ctx)
 
@@ -443,6 +497,17 @@ def register(server: FastMCP) -> None:
         if resolved_cart_id != "current":
             _store_cart_id(ctx, base_site_id, effective_user_id, resolved_cart_id)
         await ctx.report_progress(3, total=3, message="Quantity updated")
+        await audit_event(
+            ctx,
+            "cart.set_quantity",
+            {
+                "base_site_id": base_site_id,
+                "user_id": effective_user_id,
+                "cart_id": resolved_cart_id,
+                "product_code": product_code,
+                "quantity": quantity,
+            },
+        )
         return result
 
     @server.tool("cart.clear", description="Remove all items from cart while keeping the cart.")
@@ -453,6 +518,7 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         """Remove all entries from the cart, leaving an empty cart."""
+        await require_auth(ctx, "cart.clear")
         await ctx.report_progress(0, total=2, message="Fetching cart")
         client = occ_client_manager.get(ctx)
 
@@ -499,4 +565,9 @@ def register(server: FastMCP) -> None:
         if resolved_cart_id != "current":
             _store_cart_id(ctx, base_site_id, effective_user_id, resolved_cart_id)
         await ctx.report_progress(2, total=2, message="Cart cleared")
+        await audit_event(
+            ctx,
+            "cart.clear",
+            {"base_site_id": base_site_id, "user_id": effective_user_id, "cart_id": resolved_cart_id},
+        )
         return result

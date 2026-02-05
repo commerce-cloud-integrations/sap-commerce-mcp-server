@@ -11,7 +11,7 @@ from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -45,8 +45,9 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.search")
         client = occ_client_manager.get(ctx)
-        return await client.search_products(
+        payload = await client.search_products(
             base_site_id=base_site_id,
             query=query,
             current_page=current_page,
@@ -54,6 +55,12 @@ def register(server: FastMCP) -> None:
             sort=sort,
             fields=fields,
         )
+        await audit_event(
+            ctx,
+            "products.search",
+            {"base_site_id": base_site_id, "query": query, "current_page": current_page},
+        )
+        return payload
 
     @server.tool("products.search", description="Search products by keyword.")
     async def products_search(
@@ -83,6 +90,7 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.search")
         await ctx.report_progress(0, total=2, message="Searching products")
         client = occ_client_manager.get(ctx)
         try:
@@ -97,6 +105,11 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "products.search", error)
         await ctx.report_progress(2, total=2, message="Retrieved product search results")
+        await audit_event(
+            ctx,
+            "products.search",
+            {"base_site_id": base_site_id, "query": query, "current_page": current_page},
+        )
         return payload
 
     @server.resource("resource://occ/products/get", name="occ/products/get", description="Retrieve product details by code.")
@@ -115,12 +128,17 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.get")
         client = occ_client_manager.get(ctx)
-        return await client.get_product(
+        payload = await client.get_product(
             base_site_id=base_site_id,
             product_code=product_code,
             fields=fields,
         )
+        await audit_event(
+            ctx, "products.get", {"base_site_id": base_site_id, "product_code": product_code}
+        )
+        return payload
 
     @server.tool("products.get", description="Retrieve product details by code.")
     async def products_get(
@@ -138,6 +156,7 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.get")
         await ctx.report_progress(0, total=1, message=f"Fetching product '{product_code}'")
         client = occ_client_manager.get(ctx)
         try:
@@ -149,6 +168,9 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "products.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved product")
+        await audit_event(
+            ctx, "products.get", {"base_site_id": base_site_id, "product_code": product_code}
+        )
         return payload
 
     @server.resource("resource://occ/products/stock", name="occ/products/stock", description="Retrieve stock information for a product.")
@@ -175,14 +197,19 @@ def register(server: FastMCP) -> None:
             Field(description="Optional longitude coordinate for geo-based stock search."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.stock")
         client = occ_client_manager.get(ctx)
-        return await client.get_product_stock(
+        payload = await client.get_product_stock(
             base_site_id=base_site_id,
             product_code=product_code,
             location=location,
             latitude=latitude,
             longitude=longitude,
         )
+        await audit_event(
+            ctx, "products.stock", {"base_site_id": base_site_id, "product_code": product_code}
+        )
+        return payload
 
     @server.tool("products.stock", description="Retrieve stock information for a product.")
     async def products_stock(
@@ -208,6 +235,7 @@ def register(server: FastMCP) -> None:
             Field(description="Optional longitude coordinate for geo-based stock search."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.stock")
         await ctx.report_progress(0, total=1, message="Fetching product stock")
         client = occ_client_manager.get(ctx)
         try:
@@ -221,6 +249,9 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "products.stock", error)
         await ctx.report_progress(1, total=1, message="Retrieved product stock")
+        await audit_event(
+            ctx, "products.stock", {"base_site_id": base_site_id, "product_code": product_code}
+        )
         return payload
 
     @server.resource(
@@ -251,14 +282,19 @@ def register(server: FastMCP) -> None:
             Field(description="Optional longitude coordinate for geo-based stock search."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.stockCount")
         client = occ_client_manager.get(ctx)
-        return await client.head_product_stock(
+        payload = await client.head_product_stock(
             base_site_id=base_site_id,
             product_code=product_code,
             location=location,
             latitude=latitude,
             longitude=longitude,
         )
+        await audit_event(
+            ctx, "products.stockCount", {"base_site_id": base_site_id, "product_code": product_code}
+        )
+        return payload
 
     @server.tool(
         "products.stockCount",
@@ -287,6 +323,7 @@ def register(server: FastMCP) -> None:
             Field(description="Optional longitude coordinate for geo-based stock search."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "products.stockCount")
         await ctx.report_progress(0, total=1, message="Fetching stock count metadata")
         client = occ_client_manager.get(ctx)
         try:
@@ -300,4 +337,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "products.stockCount", error)
         await ctx.report_progress(1, total=1, message="Retrieved stock count metadata")
+        await audit_event(
+            ctx, "products.stockCount", {"base_site_id": base_site_id, "product_code": product_code}
+        )
         return metadata

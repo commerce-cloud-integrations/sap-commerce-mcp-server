@@ -10,7 +10,7 @@ from pydantic import Field
 from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -31,8 +31,11 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "basesites.list")
         client = occ_client_manager.get(ctx)
-        return await client.get_basesites(fields)
+        payload = await client.get_basesites(fields)
+        await audit_event(ctx, "basesites.list")
+        return payload
 
     @server.tool("basesites.list", description="List OCC base sites using the configured base URL.")
     async def basesites_list(
@@ -45,6 +48,7 @@ def register(server: FastMCP) -> None:
             ),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "basesites.list")
         await ctx.report_progress(0, total=1, message="Fetching base sites")
         client = occ_client_manager.get(ctx)
         try:
@@ -52,4 +56,5 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "basesites.list", error)
         await ctx.report_progress(1, total=1, message="Retrieved base sites")
+        await audit_event(ctx, "basesites.list")
         return payload

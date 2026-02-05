@@ -11,7 +11,7 @@ from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -65,8 +65,9 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "stores.list")
         client = occ_client_manager.get(ctx)
-        return await client.get_stores(
+        payload = await client.get_stores(
             base_site_id=base_site_id,
             query=query,
             latitude=latitude,
@@ -78,6 +79,8 @@ def register(server: FastMCP) -> None:
             sort=sort,
             fields=fields,
         )
+        await audit_event(ctx, "stores.list", {"base_site_id": base_site_id})
+        return payload
 
     @server.tool("stores.list", description="Locate store locations for a base site.")
     async def stores_list(
@@ -123,6 +126,7 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "stores.list")
         await ctx.report_progress(0, total=2, message="Fetching stores")
         client = occ_client_manager.get(ctx)
         try:
@@ -142,6 +146,7 @@ def register(server: FastMCP) -> None:
             await handle_occ_error(ctx, "stores.list", error)
         await ctx.report_progress(1, total=2, message="Processing store response")
         await ctx.report_progress(2, total=2, message="Retrieved stores")
+        await audit_event(ctx, "stores.list", {"base_site_id": base_site_id})
         return payload
 
     @server.resource(
@@ -164,12 +169,17 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "stores.get")
         client = occ_client_manager.get(ctx)
-        return await client.get_store(
+        payload = await client.get_store(
             base_site_id=base_site_id,
             base_store_uid=base_store_uid,
             fields=fields,
         )
+        await audit_event(
+            ctx, "stores.get", {"base_site_id": base_site_id, "base_store_uid": base_store_uid}
+        )
+        return payload
 
     @server.tool("stores.get", description="Fetch the details of a specific base store.")
     async def stores_get(
@@ -187,6 +197,7 @@ def register(server: FastMCP) -> None:
             Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "stores.get")
         await ctx.report_progress(
             0,
             total=1,
@@ -202,4 +213,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "stores.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved store details")
+        await audit_event(
+            ctx, "stores.get", {"base_site_id": base_site_id, "base_store_uid": base_store_uid}
+        )
         return payload
