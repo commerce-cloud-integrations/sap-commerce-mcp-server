@@ -87,6 +87,7 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
 - **Categories**
   - [x] `GET /{baseSiteId}/categories/{categoryId}/products`
 - **Products**
+  - [x] `GET /{baseSiteId}/products/search`
   - [x] `GET /{baseSiteId}/products/{productCode}`
   - [x] `GET /{baseSiteId}/products/{productCode}/stock`
   - [x] `HEAD /{baseSiteId}/products/{productCode}/stock`

@@ -23,6 +23,29 @@ class ProductsMixin:
         path = f"/{base_site_id}/products/{product_code}"
         return await self.get_json(path, params=params)
 
+    async def search_products(
+        self: SupportsOccHttp,
+        base_site_id: str,
+        query: str,
+        *,
+        current_page: int = 0,
+        page_size: int = 20,
+        sort: str | None = None,
+        fields: str | None = None,
+    ) -> JsonObject:
+        """Search products within a base site using the OCC search endpoint."""
+        params = clean_params(
+            {
+                "query": query,
+                "currentPage": current_page,
+                "pageSize": page_size,
+                "sort": sort,
+                "fields": coalesce_fields(fields, settings.occ_default_fields),
+            }
+        )
+        path = f"/{base_site_id}/products/search"
+        return await self.get_json(path, params=params)
+
     async def get_product_stock(
         self: SupportsOccHttp,
         base_site_id: str,

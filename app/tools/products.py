@@ -17,6 +17,50 @@ from .common import handle_occ_error
 def register(server: FastMCP) -> None:
     """Register product tools on the FastMCP server."""
 
+    @server.tool("products.search", description="Search products by keyword.")
+    async def products_search(
+        ctx: Context,
+        base_site_id: Annotated[
+            str,
+            Field(description="OCC base site identifier.", min_length=1, examples=["powertools-spa"]),
+        ],
+        query: Annotated[
+            str,
+            Field(description="Search query string.", min_length=1, examples=["bag"]),
+        ],
+        current_page: Annotated[
+            int,
+            Field(description="Zero-based page index.", ge=0, examples=[0]),
+        ] = 0,
+        page_size: Annotated[
+            int,
+            Field(description="Number of products per page (1-100).", ge=1, le=100, examples=[20]),
+        ] = 20,
+        sort: Annotated[
+            str | None,
+            Field(description="Optional sort expression supported by OCC.", examples=["name:asc"]),
+        ] = None,
+        fields: Annotated[
+            str | None,
+            Field(description="Override the fields query parameter (defaults to OCC_DEFAULT_FIELDS)."),
+        ] = None,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=2, message="Searching products")
+        client = occ_client_manager.get(ctx)
+        try:
+            payload = await client.search_products(
+                base_site_id=base_site_id,
+                query=query,
+                current_page=current_page,
+                page_size=page_size,
+                sort=sort,
+                fields=fields,
+            )
+        except OccApiError as error:
+            await handle_occ_error(ctx, "products.search", error)
+        await ctx.report_progress(2, total=2, message="Retrieved product search results")
+        return payload
+
     @server.tool("products.get", description="Retrieve product details by code.")
     async def products_get(
         ctx: Context,

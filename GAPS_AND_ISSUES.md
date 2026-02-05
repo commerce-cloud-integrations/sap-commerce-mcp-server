@@ -40,7 +40,7 @@ Files: `app/occ_client/base.py`.
 Tools attempt to use “current” carts but do not store or update cart IDs per client. The design expects internal cart state, but the implementation is stateless beyond the `current` default.
 Files: `app/tools/carts.py`, `DESIGN.md`.
 
-8. **Product search endpoint not implemented** `[TODO]`
+8. **Product search endpoint not implemented** `[COMPLETED]`
 `DESIGN.md` calls for product search (`/products/search?query=...`), but there is no OCC mixin method or MCP tool for it.
 Files: `app/occ_client/products.py`, `app/tools/products.py`, `DESIGN.md`.
 
