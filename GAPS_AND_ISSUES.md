@@ -36,7 +36,7 @@ Files: `app/tools/carts.py`.
 Token fetch does not guard against transport errors or invalid JSON. Failures can escape as raw exceptions instead of `OccApiError`, bypassing `handle_occ_error`.
 Files: `app/occ_client/base.py`.
 
-7. **No persistent cart context** `[TODO]`
+7. **No persistent cart context** `[COMPLETED]`
 Tools attempt to use “current” carts but do not store or update cart IDs per client. The design expects internal cart state, but the implementation is stateless beyond the `current` default.
 Files: `app/tools/carts.py`, `DESIGN.md`.
 
