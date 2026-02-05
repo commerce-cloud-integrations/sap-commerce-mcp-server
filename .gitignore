@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 sap_commerce_mcp.egg-info/
+sap_commerce_mcp_server.egg-info/
 .idea
 .env
 test_local*.py
