@@ -14,7 +14,7 @@ from .occ_client.manager import occ_client_manager
 from .settings import settings
 from .tools import register_all
 
-DOCS_PATH = Path(__file__).resolve().parent.parent / "docs" / "api-docs.json"
+DOCS_PATH = Path(__file__).resolve().parent.parent / "docs" / "swagger" / "api-docs.json"
 
 
 @asynccontextmanager

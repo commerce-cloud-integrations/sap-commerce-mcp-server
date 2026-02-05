@@ -5,6 +5,7 @@ sap_commerce_mcp.egg-info/
 sap_commerce_mcp_server.egg-info/
 .idea
 .env
+.DS_Store
 test_local*.py
 test_mcp*.py
 test_guest*.py
