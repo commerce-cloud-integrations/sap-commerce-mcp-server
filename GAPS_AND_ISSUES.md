@@ -8,7 +8,7 @@ This document captures a comprehensive review of the current implementation, hig
 FastMCP server implementation under `app/`, supporting tools in `app/tools/` and OCC client mixins in `app/occ_client/`, with validation against `README.md`, `DESIGN.md`, and `LOCAL_TESTING_SUMMARY.md`.
 
 ## Executive Summary
-The core discovery and cart tooling is implemented, but there are critical gaps around documentation assets, session isolation, and the “current cart” flow for anonymous users. Multiple design features (product search, ASM impersonation, checkout flow) are not implemented. Several tool behaviors are inconsistent or brittle, which will impact client integrations.
+The core discovery and cart tooling is implemented, but there were critical gaps around documentation assets, session isolation, and the “current cart” flow for anonymous users. Product search and ASM cart binding are now implemented; checkout flow and payment remain unimplemented. Several tool behaviors are inconsistent or brittle, which will impact client integrations.
 
 ## Critical (P0)
 1. **Missing OCC docs asset breaks server resource and tests** `[COMPLETED]`
@@ -49,23 +49,23 @@ The design calls for impersonation and cart binding, but there are no tools or O
 Files: `app/occ_client/asm.py`, `app/tools/asm.py`, `DESIGN.md`.
 
 ## Medium (P2)
-10. **Server instructions are misleading** `[TODO]`
+10. **Server instructions are misleading** `[COMPLETED]`
 `app/server.py` declares “discovery endpoints” only, but the server includes carts and ASM tools. This reduces tool discoverability and prompt alignment.
 Files: `app/server.py`.
 
-11. **Integration test expectation mismatch** `[TODO]`
+11. **Integration test expectation mismatch** `[COMPLETED]`
 `tests/test_integration_cart_flow.py` expects `cart.update_item` (with qty=0) to return metadata status, but the tool returns a cart payload. This test will fail or be brittle.
 Files: `tests/test_integration_cart_flow.py`, `app/tools/carts.py`.
 
-12. **`reset_occ_client()` in tests is ineffective** `[TODO]`
+12. **`reset_occ_client()` in tests is ineffective** `[COMPLETED]`
 Tools import `occ_client` at module import time. Reassigning `app.occ_client.occ_client` in tests does not update these references, so the reset does not affect the tools.
 Files: `tests/integration_utils.py`, `app/tools/*.py`.
 
-13. **Read-only endpoints exposed as tools rather than resources** `[TODO]`
+13. **Read-only endpoints exposed as tools rather than resources** `[COMPLETED]`
 All endpoints are MCP tools. This works but differs from the design intent of exposing read-only data via resources.
 Files: `app/tools/*.py`, `DESIGN.md`.
 
-14. **Configuration defaults are inconsistent** `[TODO]`
+14. **Configuration defaults are inconsistent** `[COMPLETED]`
 `Settings` defaults `OCC_BASE_URL` to localhost, while `.env.example` leaves it blank and `README.md` implies a public tenant default. Users can end up in a misconfigured state after copying `.env.example`.
 Files: `app/settings.py`, `.env.example`, `README.md`.
 

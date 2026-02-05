@@ -31,6 +31,7 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
    ```bash
    cp .env.example .env
    ```
+   Update `OCC_BASE_URL` in `.env` to point at your SAP Commerce OCC endpoint. The example defaults to `https://localhost:9002/occ/v2`.
 
 3. **Run in stdio mode**
    ```bash
