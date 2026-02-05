@@ -74,6 +74,32 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
 > **Note**  
 > Both the smoke and live integration tests reach out to the public SAP Commerce OCC endpoint referenced in your `.env`; they require network access and a working internet connection.
 
+## Checkout Example
+Use `checkout.run` to orchestrate delivery, payment, and order placement in one call:
+
+```json
+{
+  "base_site_id": "apparel-uk",
+  "user_id": "anonymous",
+  "cart_id": "current",
+  "email": "buyer@example.com",
+  "delivery_address": {
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "line1": "123 Example Street",
+    "town": "London",
+    "postalCode": "SW1A 1AA",
+    "country": { "isocode": "GB" }
+  },
+  "delivery_mode_id": "standard-gb",
+  "payment_type": "CARD",
+  "validate": true,
+  "place_order": false
+}
+```
+
+To place the order immediately, set `place_order` to `true`.
+
 ## Documentation
 - MCP manifest, resources, and tool registration live under `app/server.py`.
 - Contribution guide for agents and automation: `AGENTS.md`
