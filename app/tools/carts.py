@@ -145,7 +145,7 @@ def register(server: FastMCP) -> None:
         client = occ_client_manager.get(ctx)
         try:
             resolved_cart_id = await _resolve_cart_id(ctx, client, base_site_id, user_id, cart_id)
-            payload = await client.add_cart_entry(
+            await client.add_cart_entry(
                 base_site_id,
                 user_id,
                 resolved_cart_id,
@@ -162,7 +162,7 @@ def register(server: FastMCP) -> None:
                     if new_cart_id:
                         _store_cart_id(ctx, base_site_id, user_id, new_cart_id)
                         resolved_cart_id = new_cart_id
-                        payload = await client.add_cart_entry(
+                        await client.add_cart_entry(
                             base_site_id,
                             user_id,
                             new_cart_id,
@@ -176,6 +176,7 @@ def register(server: FastMCP) -> None:
                 raise
         if user_id == "anonymous":
             _store_cart_id(ctx, base_site_id, user_id, resolved_cart_id)
+        payload = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         await ctx.report_progress(2, total=2, message="Item added to cart")
         return payload
 
@@ -200,10 +201,9 @@ def register(server: FastMCP) -> None:
                     resolved_cart_id,
                     str(entry_number),
                 )
-                payload = await client.get_cart(base_site_id, user_id, resolved_cart_id)
             else:
                 # Update the entry quantity
-                payload = await client.update_cart_entry(
+                await client.update_cart_entry(
                     base_site_id,
                     user_id,
                     resolved_cart_id,
@@ -215,6 +215,7 @@ def register(server: FastMCP) -> None:
             raise
         if user_id == "anonymous":
             _store_cart_id(ctx, base_site_id, user_id, resolved_cart_id)
+        payload = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         await ctx.report_progress(1, total=1, message="Entry updated")
         return payload
 
@@ -297,21 +298,26 @@ def register(server: FastMCP) -> None:
             resolved_cart_id = await _resolve_cart_id(ctx, client, base_site_id, user_id, cart_id)
             cart = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         except OccApiError as error:
-            if error.status_code == 404 and cart_id == "current":
-                # No cart - create and add product if quantity > 0
+            if error.status_code in {401, 404} and user_id == "anonymous":
+                _clear_cart_id(ctx, base_site_id, user_id)
                 await ctx.report_progress(1, total=3, message="Creating new cart")
                 new_cart = await client.create_cart(base_site_id, user_id)
-                if quantity > 0:
-                    await ctx.report_progress(2, total=3, message="Adding product")
-                    new_cart_id = new_cart.get("guid") or new_cart.get("code")
-                    return await client.add_cart_entry(
-                        base_site_id, user_id, new_cart_id,
-                        payload={"product": {"code": product_code}, "quantity": quantity}
-                    )
-                await ctx.report_progress(3, total=3, message="Done")
-                return new_cart
-            await handle_occ_error(ctx, "cart.set_quantity", error)
-            raise
+                new_cart_id = new_cart.get("guid") or new_cart.get("code")
+                if not new_cart_id:
+                    raise ToolError("Created anonymous cart without a guid/code.")
+                _store_cart_id(ctx, base_site_id, user_id, new_cart_id)
+                resolved_cart_id = new_cart_id
+                cart = await client.get_cart(base_site_id, user_id, resolved_cart_id)
+            elif error.status_code == 404 and cart_id == "current":
+                # No cart for authenticated user - create and continue
+                await ctx.report_progress(1, total=3, message="Creating new cart")
+                new_cart = await client.create_cart(base_site_id, user_id)
+                new_cart_id = new_cart.get("guid") or new_cart.get("code") or "current"
+                resolved_cart_id = new_cart_id
+                cart = await client.get_cart(base_site_id, user_id, resolved_cart_id)
+            else:
+                await handle_occ_error(ctx, "cart.set_quantity", error)
+                raise
 
         await ctx.report_progress(1, total=3, message="Finding product entry")
 
@@ -330,23 +336,21 @@ def register(server: FastMCP) -> None:
             entry_number = str(target_entry.get("entryNumber"))
             if quantity == 0:
                 await client.delete_cart_entry(base_site_id, user_id, resolved_cart_id, entry_number)
-                result = await client.get_cart(base_site_id, user_id, resolved_cart_id)
             else:
-                result = await client.update_cart_entry(
+                await client.update_cart_entry(
                     base_site_id, user_id, resolved_cart_id, entry_number,
                     payload={"quantity": quantity}
                 )
         else:
-            if quantity == 0:
-                result = cart  # Product not in cart, nothing to do
-            else:
-                result = await client.add_cart_entry(
+            if quantity > 0:
+                await client.add_cart_entry(
                     base_site_id, user_id, resolved_cart_id,
                     payload={"product": {"code": product_code}, "quantity": quantity}
                 )
 
         if user_id == "anonymous":
             _store_cart_id(ctx, base_site_id, user_id, resolved_cart_id)
+        result = await client.get_cart(base_site_id, user_id, resolved_cart_id)
         await ctx.report_progress(3, total=3, message="Quantity updated")
         return result
 

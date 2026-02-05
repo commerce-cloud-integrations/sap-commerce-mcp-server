@@ -117,10 +117,18 @@ async def test_cart_lifecycle_flow() -> None:
             except ToolError as exc:
                 pytest.skip(
                     f"Cart entry operations not permitted in this environment: {exc}"
-                )
+            )
 
             entry_mod = structured(entry_result)
-            entry_number = entry_mod.get("entry", {}).get("entryNumber")
+            entry_match = next(
+                (
+                    entry
+                    for entry in entry_mod.get("entries", [])
+                    if entry.get("product", {}).get("code") == first_product_code
+                ),
+                None,
+            )
+            entry_number = entry_match.get("entryNumber") if entry_match else None
             assert entry_number is not None, "Expected entry number from add response"
             entry_number_str = str(entry_number)
             print(f"Added entry {entry_number_str} for product {first_product_code}")
@@ -148,7 +156,17 @@ async def test_cart_lifecycle_flow() -> None:
                 },
             )
             second_mod = structured(second_entry_result)
-            second_entry_number = second_mod.get("entry", {}).get("entryNumber")
+            second_entry_match = next(
+                (
+                    entry
+                    for entry in second_mod.get("entries", [])
+                    if entry.get("product", {}).get("code") == second_product_code
+                ),
+                None,
+            )
+            second_entry_number = (
+                second_entry_match.get("entryNumber") if second_entry_match else None
+            )
             assert second_entry_number is not None, "Expected entry number for second add"
             second_entry_number_str = str(second_entry_number)
             print(
@@ -166,7 +184,15 @@ async def test_cart_lifecycle_flow() -> None:
                 },
             )
             update_payload = structured(update_result)
-            updated_quantity = update_payload.get("entry", {}).get("quantity")
+            updated_entry = next(
+                (
+                    entry
+                    for entry in update_payload.get("entries", [])
+                    if entry.get("entryNumber") == entry_number
+                ),
+                None,
+            )
+            updated_quantity = updated_entry.get("quantity") if updated_entry else None
             if updated_quantity is not None:
                 try:
                     updated_quantity = int(updated_quantity)
@@ -186,14 +212,16 @@ async def test_cart_lifecycle_flow() -> None:
                 },
             )
             delete_entry_info = structured(delete_entry_meta)
-            status_code = delete_entry_info.get("status_code") or delete_entry_info.get("status")
-            if status_code is not None:
-                try:
-                    status_code = int(status_code)
-                except (TypeError, ValueError):
-                    pass
-            assert status_code in {200, 204}, "Expected successful deletion of entry"
-            print(f"Deleted entry {second_entry_number_str}; status: {status_code}")
+            remaining_entry = next(
+                (
+                    entry
+                    for entry in delete_entry_info.get("entries", [])
+                    if entry.get("entryNumber") == second_entry_number
+                ),
+                None,
+            )
+            assert remaining_entry is None, "Expected entry to be removed from cart"
+            print(f"Deleted entry {second_entry_number_str}")
 
             final_cart = await client.call_tool(
                 "cart.get",

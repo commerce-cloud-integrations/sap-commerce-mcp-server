@@ -24,7 +24,7 @@ Files: `app/server.py`, `app/occ_client/__init__.py`.
 Tools default to `cart_id="current"` and `user_id="anonymous"`, but local testing shows “current” carts return 401 for anonymous usage. `cart.find_or_create` only handles 404, so it fails in the scenario it is meant to solve.
 Files: `app/tools/carts.py`, `LOCAL_TESTING_SUMMARY.md`.
 
-4. **Inconsistent tool responses for cart operations** `[TODO]`
+4. **Inconsistent tool responses for cart operations** `[COMPLETED]`
 Some cart tools return a full cart, others return a cart modification, and others return metadata. For example, `cart.update_item` returns cart data on delete but modification data on update. `cart.set_quantity` can return cart, modification, or add response. This is brittle for clients.
 Files: `app/tools/carts.py`.
 
