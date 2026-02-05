@@ -10,3 +10,6 @@ test_mcp*.py
 test_guest*.py
 test_delete*.py
 test_full*.py
+AGENTS.md
+CLAUDE.md
+.claude/
