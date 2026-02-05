@@ -13,7 +13,7 @@ from app.occ_client.manager import occ_client_manager
 from app.settings import settings
 from app.utils import OccApiError
 
-from .common import handle_occ_error
+from .common import audit_event, handle_occ_error, require_auth
 
 
 def register(server: FastMCP) -> None:
@@ -78,6 +78,7 @@ def register(server: FastMCP) -> None:
             Field(description="Customer 360 request payload (see ASM schema)."),
         ],
     ) -> JsonObject:
+        await require_auth(ctx, "asm.customer360")
         await ctx.report_progress(0, total=1, message="Requesting Customer 360 data")
         client = occ_client_manager.get(ctx)
         try:
@@ -85,6 +86,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customer360", error)
         await ctx.report_progress(1, total=1, message="Retrieved Customer 360 data")
+        await audit_event(ctx, "asm.customer360", {"base_site_id": base_site_id, "user_id": user_id})
         return payload
 
     @server.tool(
@@ -102,6 +104,7 @@ def register(server: FastMCP) -> None:
             Field(description="Customer registration payload."),
         ],
     ) -> JsonObject:
+        await require_auth(ctx, "asm.customers.create")
         await ctx.report_progress(0, total=1, message="Creating ASM customer")
         client = occ_client_manager.get(ctx)
         try:
@@ -109,6 +112,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.create", error)
         await ctx.report_progress(1, total=1, message="Customer created")
+        await audit_event(ctx, "asm.customers.create", {"base_site": base_site})
         return payload
 
     @server.tool(
@@ -138,6 +142,7 @@ def register(server: FastMCP) -> None:
             Field(description="Optional search payload (CustomerSearchInput)."),
         ] = None,
     ) -> JsonObject:
+        await require_auth(ctx, "asm.customers.search")
         await ctx.report_progress(0, total=1, message="Searching ASM customers")
         client = occ_client_manager.get(ctx)
         try:
@@ -151,6 +156,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.search", error)
         await ctx.report_progress(1, total=1, message="Retrieved ASM customers")
+        await audit_event(ctx, "asm.customers.search", {"base_site": base_site})
         return payload
 
     @server.tool(
@@ -168,6 +174,7 @@ def register(server: FastMCP) -> None:
             Field(description="Suggestion request payload (CustomerSuggestionsInput)."),
         ],
     ) -> JsonObject:
+        await require_auth(ctx, "asm.customers.suggest")
         await ctx.report_progress(0, total=1, message="Fetching ASM customer suggestions")
         client = occ_client_manager.get(ctx)
         try:
@@ -175,6 +182,7 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.suggest", error)
         await ctx.report_progress(1, total=1, message="Retrieved ASM suggestions")
+        await audit_event(ctx, "asm.customers.suggest", {"base_site": base_site})
         return payload
 
     @server.tool(
@@ -200,6 +208,7 @@ def register(server: FastMCP) -> None:
             Field(description="User identifier associated with the cart (defaults to anonymous)."),
         ] = settings.default_user_id,
     ) -> JsonObject:
+        await require_auth(ctx, "asm.cart.bind")
         await ctx.report_progress(0, total=1, message="Binding cart to customer")
         client = occ_client_manager.get(ctx)
         resolved_cart_id = cart_id or _lookup_cart_id(ctx, base_site_id, user_id)
@@ -214,6 +223,11 @@ def register(server: FastMCP) -> None:
         _set_state_value(ctx, "impersonated_base_site_id", base_site_id)
         _store_cart_id(ctx, base_site_id, customer_id, resolved_cart_id)
         await ctx.report_progress(1, total=1, message="Cart bound to customer")
+        await audit_event(
+            ctx,
+            "asm.cart.bind",
+            {"base_site_id": base_site_id, "customer_id": customer_id, "cart_id": resolved_cart_id},
+        )
         return payload
 
     @server.tool(
@@ -223,6 +237,7 @@ def register(server: FastMCP) -> None:
     async def asm_session_end(
         ctx: Context,
     ) -> JsonObject:
+        await require_auth(ctx, "asm.session.end")
         await ctx.report_progress(0, total=1, message="Ending ASM session")
         customer_id = _get_state_value(ctx, "impersonated_customer_id")
         cart_id = _get_state_value(ctx, "impersonated_cart_id")
@@ -234,6 +249,11 @@ def register(server: FastMCP) -> None:
         if base_site_id:
             _set_state_value(ctx, "impersonated_base_site_id", None)
         await ctx.report_progress(1, total=1, message="ASM session ended")
+        await audit_event(
+            ctx,
+            "asm.session.end",
+            {"customer_id": customer_id, "cart_id": cart_id, "base_site_id": base_site_id},
+        )
         return {
             "ended": bool(customer_id or cart_id),
             "customer_id": customer_id,

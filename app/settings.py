@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     oauth_scope: str | None = Field(None, alias="OAUTH_SCOPE")
     occ_verify_ssl: bool = Field(True, alias="OCC_VERIFY_SSL")
 
+    mcp_api_key: str | None = Field(None, alias="MCP_API_KEY")
+    mcp_auth_header: str = Field("x-api-key", alias="MCP_AUTH_HEADER")
+    mcp_allow_stdio_unauth: bool = Field(False, alias="MCP_ALLOW_STDIO_UNAUTH")
+    mcp_audit_enabled: bool = Field(True, alias="MCP_AUDIT_ENABLED")
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @field_validator(

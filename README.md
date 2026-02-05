@@ -33,6 +33,7 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
    cp .env.example .env
    ```
    Update `OCC_BASE_URL` in `.env` to point at your SAP Commerce OCC endpoint. The example defaults to `https://localhost:9002/occ/v2`.
+   To protect ASM tools, set `MCP_API_KEY` and pass it as the `x-api-key` header (or `Authorization: Bearer <token>`). For stdio usage, set `MCP_ALLOW_STDIO_UNAUTH=true` to bypass header enforcement.
 
 3. **Run in stdio mode**
    ```bash
@@ -75,6 +76,10 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
 ## Documentation
 - MCP manifest, resources, and tool registration live under `app/server.py`.
 - Contribution guide for agents and automation: `AGENTS.md`
+
+## Security
+- `MCP_API_KEY` enables simple API-key authentication for ASM and impersonation tools.
+- Audit logging is enabled by default (`MCP_AUDIT_ENABLED=true`) and emitted via FastMCP `ctx.info`.
 
 ## Supported OCC Endpoints
 - **Base Sites**

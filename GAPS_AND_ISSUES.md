@@ -73,7 +73,7 @@ Files: `app/settings.py`, `.env.example`, `README.md`.
 1. Checkout flow tools for delivery address, delivery mode, guest email, and place order. `[TODO]`
 2. Payment integration (Stripe or SAP PaymentDetails workflow). `[TODO]`
 3. ASM impersonation lifecycle (bind cart, end session). `[COMPLETED]`
-4. MCP‑level authentication/authorization and audit controls. `[TODO]`
+4. MCP‑level authentication/authorization and audit controls. `[COMPLETED]`
 5. Client‑scoped session management for carts and ASM context. `[COMPLETED]`
 
 ## Recommendations (High Level)
