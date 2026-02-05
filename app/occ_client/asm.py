@@ -65,3 +65,21 @@ class AsmMixin:
             params=params,
             json_data=payload or {},
         )
+
+    async def bind_cart(
+        self: SupportsOccHttp,
+        base_site: str,
+        cart_id: str,
+        customer_id: str,
+    ) -> JsonObject:
+        """Bind an anonymous cart to a customer via ASM."""
+        params = {
+            "baseSite": base_site,
+            "cartId": cart_id,
+            "customerId": customer_id,
+        }
+        return await self.post_json(
+            "/assistedservicewebservices/bind-cart",
+            params=params,
+            json_data={},
+        )

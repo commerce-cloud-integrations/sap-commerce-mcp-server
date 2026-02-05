@@ -108,3 +108,4 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
   - [x] `POST /customers`
   - [x] `POST /customers/search`
   - [x] `POST /customers/suggestions/search`
+  - [x] `POST /assistedservicewebservices/bind-cart`

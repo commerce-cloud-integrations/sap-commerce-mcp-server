@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastmcp import Context, FastMCP
+from fastmcp.exceptions import ToolError
 from pydantic import Field
 
 from app.models import JsonObject
 from app.occ_client.manager import occ_client_manager
+from app.settings import settings
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -16,6 +18,35 @@ from .common import handle_occ_error
 
 def register(server: FastMCP) -> None:
     """Register ASM-related tools on the server."""
+
+    def _get_state_value(ctx: Context, key: str) -> Any | None:
+        state = getattr(ctx, "state", None)
+        if state is None:
+            return None
+        if isinstance(state, dict):
+            return state.get(key)
+        return getattr(state, key, None)
+
+    def _set_state_value(ctx: Context, key: str, value: Any) -> None:
+        state = getattr(ctx, "state", None)
+        if state is None:
+            return
+        try:
+            if isinstance(state, dict):
+                state[key] = value
+            else:
+                setattr(state, key, value)
+        except Exception:
+            return
+
+    def _cart_key(base_site_id: str, user_id: str) -> str:
+        return f"{base_site_id}:{user_id}"
+
+    def _lookup_cart_id(ctx: Context, base_site_id: str, user_id: str) -> str | None:
+        cart_ids = _get_state_value(ctx, "cart_ids")
+        if isinstance(cart_ids, dict):
+            return cart_ids.get(_cart_key(base_site_id, user_id))
+        return None
 
     @server.tool(
         "asm.customer360",
@@ -133,4 +164,41 @@ def register(server: FastMCP) -> None:
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.suggest", error)
         await ctx.report_progress(1, total=1, message="Retrieved ASM suggestions")
+        return payload
+
+    @server.tool(
+        "asm.cart.bind",
+        description="Bind an anonymous cart to a customer via ASM.",
+    )
+    async def asm_cart_bind(
+        ctx: Context,
+        base_site_id: Annotated[
+            str,
+            Field(description="Base site identifier used for the cart binding."),
+        ],
+        customer_id: Annotated[
+            str,
+            Field(description="Customer identifier to bind the cart to."),
+        ],
+        cart_id: Annotated[
+            str | None,
+            Field(description="Cart GUID to bind (defaults to current anonymous cart)."),
+        ] = None,
+        user_id: Annotated[
+            str,
+            Field(description="User identifier associated with the cart (defaults to anonymous)."),
+        ] = settings.default_user_id,
+    ) -> JsonObject:
+        await ctx.report_progress(0, total=1, message="Binding cart to customer")
+        client = occ_client_manager.get(ctx)
+        resolved_cart_id = cart_id or _lookup_cart_id(ctx, base_site_id, user_id)
+        if not resolved_cart_id:
+            raise ToolError("No cart id available to bind; create a cart first or pass cart_id.")
+        try:
+            payload = await client.bind_cart(base_site_id, resolved_cart_id, customer_id)
+        except OccApiError as error:
+            await handle_occ_error(ctx, "asm.cart.bind", error)
+        _set_state_value(ctx, "impersonated_customer_id", customer_id)
+        _set_state_value(ctx, "impersonated_cart_id", resolved_cart_id)
+        await ctx.report_progress(1, total=1, message="Cart bound to customer")
         return payload

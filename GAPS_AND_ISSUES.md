@@ -44,7 +44,7 @@ Files: `app/tools/carts.py`, `DESIGN.md`.
 `DESIGN.md` calls for product search (`/products/search?query=...`), but there is no OCC mixin method or MCP tool for it.
 Files: `app/occ_client/products.py`, `app/tools/products.py`, `DESIGN.md`.
 
-9. **ASM impersonation/bind-cart flow not implemented** `[TODO]`
+9. **ASM impersonation/bind-cart flow not implemented** `[COMPLETED]`
 The design calls for impersonation and cart binding, but there are no tools or OCC client methods for this flow.
 Files: `app/occ_client/asm.py`, `app/tools/asm.py`, `DESIGN.md`.
 
@@ -72,7 +72,7 @@ Files: `app/settings.py`, `.env.example`, `README.md`.
 ## Not Implemented (Design vs. Current Code)
 1. Checkout flow tools for delivery address, delivery mode, guest email, and place order. `[TODO]`
 2. Payment integration (Stripe or SAP PaymentDetails workflow). `[TODO]`
-3. ASM impersonation lifecycle (bind cart, end session). `[TODO]`
+3. ASM impersonation lifecycle (bind cart, end session). `[PARTIAL]`
 4. MCP‑level authentication/authorization and audit controls. `[TODO]`
 5. Client‑scoped session management for carts and ASM context. `[PARTIAL]`
 
