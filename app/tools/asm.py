@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -37,8 +37,9 @@ def register(server: FastMCP) -> None:
         ],
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Requesting Customer 360 data")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_customer360(base_site_id, user_id, query)
+            payload = await client.get_customer360(base_site_id, user_id, query)
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customer360", error)
         await ctx.report_progress(1, total=1, message="Retrieved Customer 360 data")
@@ -60,8 +61,9 @@ def register(server: FastMCP) -> None:
         ],
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Creating ASM customer")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.create_customer(base_site, customer)
+            payload = await client.create_customer(base_site, customer)
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.create", error)
         await ctx.report_progress(1, total=1, message="Customer created")
@@ -95,8 +97,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Searching ASM customers")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.search_customers(
+            payload = await client.search_customers(
                 base_site,
                 page=page,
                 page_size=page_size,
@@ -124,8 +127,9 @@ def register(server: FastMCP) -> None:
         ],
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching ASM customer suggestions")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.suggest_customers(base_site, query)
+            payload = await client.suggest_customers(base_site, query)
         except OccApiError as error:
             await handle_occ_error(ctx, "asm.customers.suggest", error)
         await ctx.report_progress(1, total=1, message="Retrieved ASM suggestions")

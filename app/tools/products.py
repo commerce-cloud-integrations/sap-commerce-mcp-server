@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -34,8 +34,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message=f"Fetching product '{product_code}'")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_product(
+            payload = await client.get_product(
                 base_site_id=base_site_id,
                 product_code=product_code,
                 fields=fields,
@@ -70,8 +71,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching product stock")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_product_stock(
+            payload = await client.get_product_stock(
                 base_site_id=base_site_id,
                 product_code=product_code,
                 location=location,
@@ -111,8 +113,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching stock count metadata")
+        client = occ_client_manager.get(ctx)
         try:
-            metadata = await occ_client.head_product_stock(
+            metadata = await client.head_product_stock(
                 base_site_id=base_site_id,
                 product_code=product_code,
                 location=location,

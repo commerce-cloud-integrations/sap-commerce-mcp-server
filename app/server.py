@@ -10,7 +10,7 @@ from fastmcp import FastMCP
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from .occ_client import occ_client
+from .occ_client.manager import occ_client_manager
 from .settings import settings
 from .tools import register_all
 
@@ -22,7 +22,7 @@ async def lifespan(_: FastMCP) -> AsyncIterator[None]:
     try:
         yield
     finally:
-        await occ_client.aclose()
+        await occ_client_manager.aclose()
 
 
 mcp = FastMCP(

@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -75,6 +75,7 @@ def register(server: FastMCP) -> None:
                 f"(page {current_page}, size {page_size})"
             ),
         )
+        client = occ_client_manager.get(ctx)
         params = {
             "base_site_id": base_site_id,
             "category_id": category_id,
@@ -86,7 +87,7 @@ def register(server: FastMCP) -> None:
         }
         await ctx.report_progress(1, total=3, message="Submitting request to OCC")
         try:
-            payload = await occ_client.get_products_by_category(
+            payload = await client.get_products_by_category(
                 base_site_id=base_site_id,
                 category_id=category_id,
                 current_page=current_page,

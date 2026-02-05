@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -33,8 +33,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message=f"Fetching catalogs for base site '{base_site_id}'")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_catalogs(base_site_id, fields)
+            payload = await client.get_catalogs(base_site_id, fields)
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogs.list", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalogs")
@@ -64,8 +65,9 @@ def register(server: FastMCP) -> None:
             total=1,
             message=f"Fetching catalog '{catalog_id}' for base site '{base_site_id}'",
         )
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_catalog(base_site_id, catalog_id, fields)
+            payload = await client.get_catalog(base_site_id, catalog_id, fields)
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogs.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalog")
@@ -102,8 +104,9 @@ def register(server: FastMCP) -> None:
                 f" in base site '{base_site_id}'"
             ),
         )
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_catalog_version(base_site_id, catalog_id, catalog_version_id, fields)
+            payload = await client.get_catalog_version(base_site_id, catalog_id, catalog_version_id, fields)
         except OccApiError as error:
             await handle_occ_error(ctx, "catalogVersions.get", error)
         await ctx.report_progress(1, total=1, message="Retrieved catalog version")

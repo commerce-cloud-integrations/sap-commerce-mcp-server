@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.utils import OccApiError
 
 from .common import handle_occ_error
@@ -62,8 +62,9 @@ def register(server: FastMCP) -> None:
         ] = None,
     ) -> JsonObject:
         await ctx.report_progress(0, total=2, message="Fetching stores")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_stores(
+            payload = await client.get_stores(
                 base_site_id=base_site_id,
                 query=query,
                 latitude=latitude,
@@ -102,8 +103,9 @@ def register(server: FastMCP) -> None:
             total=1,
             message=f"Fetching store '{base_store_uid}' for base site '{base_site_id}'",
         )
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_store(
+            payload = await client.get_store(
                 base_site_id=base_site_id,
                 base_store_uid=base_store_uid,
                 fields=fields,

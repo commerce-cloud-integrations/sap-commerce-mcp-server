@@ -8,7 +8,7 @@ from fastmcp import Context, FastMCP
 from pydantic import Field
 
 from app.models import JsonObject
-from app.occ_client import occ_client
+from app.occ_client.manager import occ_client_manager
 from app.settings import settings
 from app.utils import OccApiError
 
@@ -26,8 +26,9 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Fetching cart")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_cart(
+            payload = await client.get_cart(
                 base_site_id,
                 user_id,
                 cart_id,
@@ -44,8 +45,9 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Creating cart")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.create_cart(
+            payload = await client.create_cart(
                 base_site_id,
                 user_id,
             )
@@ -64,8 +66,9 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         await ctx.report_progress(0, total=2, message="Adding item to cart")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.add_cart_entry(
+            payload = await client.add_cart_entry(
                 base_site_id,
                 user_id,
                 cart_id,
@@ -76,10 +79,10 @@ def register(server: FastMCP) -> None:
             if error.status_code == 404 and cart_id == "current":
                 await ctx.report_progress(1, total=2, message="No cart found, creating one...")
                 try:
-                    new_cart = await occ_client.create_cart(base_site_id, user_id)
+                    new_cart = await client.create_cart(base_site_id, user_id)
                     new_cart_id = new_cart.get("guid") or new_cart.get("code")
                     if new_cart_id:
-                        payload = await occ_client.add_cart_entry(
+                        payload = await client.add_cart_entry(
                             base_site_id,
                             user_id,
                             new_cart_id,
@@ -104,19 +107,20 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> JsonObject:
         await ctx.report_progress(0, total=1, message="Updating cart entry")
+        client = occ_client_manager.get(ctx)
         try:
             if quantity == 0:
                 # Delete the entry and fetch updated cart
-                await occ_client.delete_cart_entry(
+                await client.delete_cart_entry(
                     base_site_id,
                     user_id,
                     cart_id,
                     str(entry_number),
                 )
-                payload = await occ_client.get_cart(base_site_id, user_id, cart_id)
+                payload = await client.get_cart(base_site_id, user_id, cart_id)
             else:
                 # Update the entry quantity
-                payload = await occ_client.update_cart_entry(
+                payload = await client.update_cart_entry(
                     base_site_id,
                     user_id,
                     cart_id,
@@ -137,8 +141,9 @@ def register(server: FastMCP) -> None:
         user_id: Annotated[str, Field(description="User identifier.")] = settings.default_user_id,
     ) -> dict[str, Any]:
         await ctx.report_progress(0, total=1, message="Deleting cart")
+        client = occ_client_manager.get(ctx)
         try:
-            metadata = await occ_client.delete_cart(base_site_id, user_id, cart_id)
+            metadata = await client.delete_cart(base_site_id, user_id, cart_id)
         except OccApiError as error:
             await handle_occ_error(ctx, "cart.delete", error)
             raise
@@ -153,14 +158,15 @@ def register(server: FastMCP) -> None:
     ) -> JsonObject:
         """Return the current cart if it exists, otherwise create a new cart."""
         await ctx.report_progress(0, total=2, message="Checking for existing cart")
+        client = occ_client_manager.get(ctx)
         try:
-            payload = await occ_client.get_cart(base_site_id, user_id, "current")
+            payload = await client.get_cart(base_site_id, user_id, "current")
             await ctx.report_progress(2, total=2, message="Using existing cart")
             return payload
         except OccApiError as error:
             if error.status_code == 404:
                 await ctx.report_progress(1, total=2, message="Creating new cart")
-                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                new_cart = await client.create_cart(base_site_id, user_id)
                 await ctx.report_progress(2, total=2, message="Cart created")
                 return new_cart
             await handle_occ_error(ctx, "cart.find_or_create", error)
@@ -177,19 +183,20 @@ def register(server: FastMCP) -> None:
     ) -> JsonObject:
         """Set product to exact quantity. Adds product if missing, removes if qty=0."""
         await ctx.report_progress(0, total=3, message="Finding cart and product entry")
+        client = occ_client_manager.get(ctx)
 
         # Get cart
         try:
-            cart = await occ_client.get_cart(base_site_id, user_id, cart_id)
+            cart = await client.get_cart(base_site_id, user_id, cart_id)
         except OccApiError as error:
             if error.status_code == 404 and cart_id == "current":
                 # No cart - create and add product if quantity > 0
                 await ctx.report_progress(1, total=3, message="Creating new cart")
-                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                new_cart = await client.create_cart(base_site_id, user_id)
                 if quantity > 0:
                     await ctx.report_progress(2, total=3, message="Adding product")
                     new_cart_id = new_cart.get("guid") or new_cart.get("code")
-                    return await occ_client.add_cart_entry(
+                    return await client.add_cart_entry(
                         base_site_id, user_id, new_cart_id,
                         payload={"product": {"code": product_code}, "quantity": quantity}
                     )
@@ -214,10 +221,10 @@ def register(server: FastMCP) -> None:
         if target_entry:
             entry_number = str(target_entry.get("entryNumber"))
             if quantity == 0:
-                await occ_client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
-                result = await occ_client.get_cart(base_site_id, user_id, cart_id)
+                await client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
+                result = await client.get_cart(base_site_id, user_id, cart_id)
             else:
-                result = await occ_client.update_cart_entry(
+                result = await client.update_cart_entry(
                     base_site_id, user_id, cart_id, entry_number,
                     payload={"quantity": quantity}
                 )
@@ -225,7 +232,7 @@ def register(server: FastMCP) -> None:
             if quantity == 0:
                 result = cart  # Product not in cart, nothing to do
             else:
-                result = await occ_client.add_cart_entry(
+                result = await client.add_cart_entry(
                     base_site_id, user_id, cart_id,
                     payload={"product": {"code": product_code}, "quantity": quantity}
                 )
@@ -242,14 +249,15 @@ def register(server: FastMCP) -> None:
     ) -> JsonObject:
         """Remove all entries from the cart, leaving an empty cart."""
         await ctx.report_progress(0, total=2, message="Fetching cart")
+        client = occ_client_manager.get(ctx)
 
         try:
-            cart = await occ_client.get_cart(base_site_id, user_id, cart_id)
+            cart = await client.get_cart(base_site_id, user_id, cart_id)
         except OccApiError as error:
             if error.status_code == 404 and cart_id == "current":
                 # No cart - create empty one
                 await ctx.report_progress(1, total=2, message="Creating empty cart")
-                new_cart = await occ_client.create_cart(base_site_id, user_id)
+                new_cart = await client.create_cart(base_site_id, user_id)
                 await ctx.report_progress(2, total=2, message="Done")
                 return new_cart
             await handle_occ_error(ctx, "cart.clear", error)
@@ -266,12 +274,12 @@ def register(server: FastMCP) -> None:
         entry_numbers = [str(e.get("entryNumber")) for e in entries if "entryNumber" in e]
         for entry_number in entry_numbers:
             try:
-                await occ_client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
+                await client.delete_cart_entry(base_site_id, user_id, cart_id, entry_number)
             except OccApiError:
                 # Continue on error - partial clear acceptable
                 pass
 
         # Return final cart state
-        result = await occ_client.get_cart(base_site_id, user_id, cart_id)
+        result = await client.get_cart(base_site_id, user_id, cart_id)
         await ctx.report_progress(2, total=2, message="Cart cleared")
         return result
