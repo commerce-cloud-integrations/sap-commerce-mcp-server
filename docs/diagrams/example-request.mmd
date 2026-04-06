@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Client as Agent / MCP Client
+    participant Tool as MCP tool<br/>impersonate_customer
+    participant Service as AsmService
+    participant Session as SessionContext
+    participant ASM as ASM webservices
+    participant OCC as OCC APIs
+
+    Client->>Tool: impersonate_customer(customer_id)
+    Tool->>Service: bind context + call service
+    Service->>Session: read current cart / base site
+    alt Anonymous cart exists
+        Service->>ASM: bind-cart(cartId, customerId)
+        ASM-->>Service: cart bound to customer
+        Service->>ASM: customer360(c360Cart)
+        ASM-->>Service: resolved customer cart code
+        Service->>Session: persist customer cart id
+    else No cart yet
+        Service->>Session: keep empty cart state
+    end
+    Service->>Session: mark impersonating customer
+    Client->>Tool: add_to_cart(product_code, quantity)
+    Tool->>OCC: /users/<customer>/carts/<cart>/entries
+    OCC-->>Tool: updated cart entry
+    Client->>Tool: get_session_status()
+    Tool-->>Client: base site + user + cart + impersonation state

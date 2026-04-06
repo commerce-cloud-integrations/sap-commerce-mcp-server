@@ -1,0 +1,17 @@
+flowchart LR
+    classDef edge fill:#EAF3FF,stroke:#4A90E2,color:#123;
+    classDef core fill:#F6F8FA,stroke:#D0D7DE,color:#222;
+    classDef sap fill:#FFF4E5,stroke:#E59F3A,color:#5A3A00;
+    classDef store fill:#EEF9F0,stroke:#43A047,color:#0F3B1E;
+    classDef session fill:#F5EEFF,stroke:#8E63D2,color:#351A5A;
+
+    Client[Agent / MCP Client]:::edge --> Transport[FastMCP transport<br/>stdio or SSE]:::core
+    Transport --> Tools[Tool layer<br/>high-level + low-level tools]:::core
+    Tools --> Services[Service layer<br/>ASM, carts, checkout, products]:::core
+    Services --> Session[Session state<br/>base site, user, cart, impersonation]:::session
+    Services --> OCC[OCC client]:::core
+    OCC --> OAuth[OAuth token endpoint]:::sap
+    OCC --> ASM[ASM webservices]:::sap
+    OCC --> Commerce[SAP Commerce OCC APIs]:::sap
+    Commerce --> Storefront[Cart, product, checkout state]:::store
+    ASM --> Storefront
