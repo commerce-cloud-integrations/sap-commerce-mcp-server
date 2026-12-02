@@ -180,3 +180,13 @@ sonar-scanner
 
 ## Supported OCC / ASM coverage
 The current server covers the endpoints needed for the flows above, including base sites, catalogs, stores, products, carts, cart entries, checkout address/delivery operations, order placement, and ASM customer search / customer 360 / bind-cart style operations.
+
+## Glama MCP Server Listing
+
+[![SAP Commerce MCP Server on Glama](https://glama.ai/mcp/servers/commerce-cloud-integrations/sap-commerce-mcp-server/badge)](https://glama.ai/mcp/servers/commerce-cloud-integrations/sap-commerce-mcp-server)
+
+View the server on [Glama](https://glama.ai/mcp/servers/commerce-cloud-integrations/sap-commerce-mcp-server) to:
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+Built and maintained by [Commerce Cloud Integrations (CCI)](https://www.commercecloudintegrations.com/ai), a US-based SAP Commerce Cloud specialist consultancy.
