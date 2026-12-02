@@ -1,39 +1,28 @@
-FROM python:3.13-slim
+FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim
 
-ENV PATH="/app/.venv/bin:/home/appuser/.local/bin:$PATH"
-ENV SAP_BASE_URL=https://host.docker.internal:9002 \
-    OCC_SSL_VERIFY=false \
-    OCC_DEFAULT_FIELDS=DEFAULT \
-    OCC_ACCEPT=application/json \
-    OCC_TIMEOUT_SECONDS=30 \
-    OCC_RETRY_ATTEMPTS=3 \
-    OCC_RETRY_BACKOFF_MAX_SECONDS=10 \
-    OCC_API_PATH=/occ/v2 \
-    OAUTH_PATH=/authorizationserver/oauth/token \
-    ASM_PATH=/assistedservicewebservices \
-    DEFAULT_BASE_SITE=apparel-uk \
-    DEFAULT_TEST_CUSTOMER=women@hybris.com
-ENV OAUTH_CLIENT_ID="" \
-    OAUTH_CLIENT_SECRET="" \
-    OAUTH_USERNAME="" \
-    OAUTH_PASSWORD="" \
-    OAUTH_SCOPE=basic
+ENV PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH" \
+    FASTMCP_SHOW_SERVER_BANNER=false \
+    FASTMCP_CHECK_FOR_UPDATES=off \
+    MCP_HOST=0.0.0.0 \
+    PORT=8080
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --shell /bin/bash appuser \
-    && curl -LsSf https://astral.sh/uv/install.sh | sh
+RUN useradd --create-home --shell /bin/bash appuser
 
 WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
 COPY docs/swagger ./docs/swagger
-
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev \
+    && chown -R appuser:appuser /app
 
 USER appuser
 
-CMD ["/app/.venv/bin/python", "-c", "from app.server import mcp; mcp.run(transport='sse', host='0.0.0.0', port=8080)"]
+EXPOSE 8080
+
+CMD ["/app/.venv/bin/python", "-m", "app.server", "--transport", "http"]

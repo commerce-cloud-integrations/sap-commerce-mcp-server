@@ -9,7 +9,7 @@ authors = [
   { name = "Commerce Cloud Integrations" }
 ]
 dependencies = [
-  "fastmcp>=0.2.0",
+  "fastmcp>=3.2.0,<4",
   "httpx>=0.27.0",
   "pydantic>=2.6.0",
   "pydantic-settings>=2.2.1",
@@ -17,8 +17,15 @@ dependencies = [
   "tenacity>=8.2.2",
 ]
 
+[project.scripts]
+sap-commerce-mcp-server = "app.server:main"
+
 [project.urls]
 Homepage = "https://commercecloudintegrations.com/sap-commerce-mcp-server"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
 
 [tool.uv]
 package = true

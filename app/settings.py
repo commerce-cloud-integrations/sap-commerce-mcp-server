@@ -6,7 +6,7 @@ from functools import lru_cache
 from typing import Any, cast
 
 from dotenv import load_dotenv
-from pydantic import AnyHttpUrl, Field, computed_field, field_validator
+from pydantic import AnyHttpUrl, Field, computed_field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 load_dotenv()
@@ -53,21 +53,16 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    @field_validator(
-        "oauth_client_id",
-        "oauth_client_secret",
-        "oauth_scope",
-        "oauth_username",
-        "oauth_password",
-        "occ_basic_auth_user",
-        "occ_basic_auth_password",
-        mode="before",
-    )
+    @model_validator(mode="before")
     @classmethod
-    def _empty_string_to_none(cls, value: Any) -> Any:
-        if isinstance(value, str) and not value.strip():
-            return None
-        return value
+    def _drop_blank_values(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            return {
+                key: value
+                for key, value in data.items()
+                if not (isinstance(value, str) and not value.strip())
+            }
+        return data
 
     @computed_field  # type: ignore[prop-decorator]
     @property
