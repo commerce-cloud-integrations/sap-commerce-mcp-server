@@ -20,7 +20,8 @@ __pycache__
 *.pyd
 *.egg-info
 assets
-docs
+docs/*
+!docs/swagger
 tests
 TODO.md
 IMPROVEMENTS.md

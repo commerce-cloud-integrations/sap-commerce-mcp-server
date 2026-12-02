@@ -124,11 +124,11 @@ These expose narrower OCC / ASM primitives for exact control.
 ## Running
 - Stdio:
   ```bash
-  python -m app.server
+  uv run python -m app.server
   ```
-- SSE:
+- HTTP (Streamable HTTP `/mcp`, SSE `/sse`, `/ping`, and `/health` on port `8080`):
   ```bash
-  fastmcp serve app/server.py --sse :8080
+  uv run python -m app.server --transport http --host 0.0.0.0 --port 8080
   ```
 
 ## Testing
