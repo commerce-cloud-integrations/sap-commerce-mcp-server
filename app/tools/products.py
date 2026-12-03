@@ -17,7 +17,11 @@ from .common import audit_event, handle_occ_error, require_auth
 def register(server: FastMCP) -> None:
     """Register product tools on the FastMCP server."""
 
-    @server.resource("resource://occ/products/search", name="occ/products/search", description="Search products by keyword.")
+    @server.resource(
+        "resource://occ/products/search/{base_site_id}/{query}",
+        name="occ/products/search",
+        description="Search products by keyword.",
+    )
     async def products_search_resource(
         ctx: Context,
         base_site_id: Annotated[
@@ -112,7 +116,11 @@ def register(server: FastMCP) -> None:
         )
         return payload
 
-    @server.resource("resource://occ/products/get", name="occ/products/get", description="Retrieve product details by code.")
+    @server.resource(
+        "resource://occ/products/get/{base_site_id}/{product_code}",
+        name="occ/products/get",
+        description="Retrieve product details by code.",
+    )
     async def products_get_resource(
         ctx: Context,
         base_site_id: Annotated[
@@ -173,7 +181,11 @@ def register(server: FastMCP) -> None:
         )
         return payload
 
-    @server.resource("resource://occ/products/stock", name="occ/products/stock", description="Retrieve stock information for a product.")
+    @server.resource(
+        "resource://occ/products/stock/{base_site_id}/{product_code}",
+        name="occ/products/stock",
+        description="Retrieve stock information for a product.",
+    )
     async def products_stock_resource(
         ctx: Context,
         base_site_id: Annotated[
@@ -255,7 +267,7 @@ def register(server: FastMCP) -> None:
         return payload
 
     @server.resource(
-        "resource://occ/products/stockCount",
+        "resource://occ/products/stockCount/{base_site_id}/{product_code}",
         name="occ/products/stockCount",
         description="Retrieve aggregate stock level metadata for a product (HEAD request).",
     )

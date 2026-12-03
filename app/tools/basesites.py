@@ -17,7 +17,7 @@ def register(server: FastMCP) -> None:
     """Register base site tools with the FastMCP server."""
 
     @server.resource(
-        "resource://occ/basesites",
+        "resource://occ/basesites/{fields}",
         name="occ/basesites",
         description="List OCC base sites using the configured base URL.",
     )

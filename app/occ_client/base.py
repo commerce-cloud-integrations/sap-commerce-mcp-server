@@ -242,9 +242,7 @@ class OccClientBase:
             if self._cached_token and not self._token_expired(self._cached_token):
                 return self._cached_token[0]
 
-            data = {"grant_type": "client_credentials"}
-            if settings.oauth_scope:
-                data["scope"] = settings.oauth_scope
+            data = self._build_oauth_token_request_data()
 
             auth = (settings.oauth_client_id or "", settings.oauth_client_secret or "")
 
@@ -260,7 +258,7 @@ class OccClientBase:
                 ) from exc
             if response.status_code >= 400:
                 raise OccApiError(
-                    "Failed to obtain OAuth token",
+                    f"Failed to obtain OAuth token using grant_type={data['grant_type']}",
                     status_code=response.status_code,
                     payload=self._extract_error_payload(response),
                 )
@@ -284,6 +282,25 @@ class OccClientBase:
                 expires_at = datetime.now(UTC)
             self._cached_token = (access_token, expires_at)
             return access_token
+
+    def _build_oauth_token_request_data(self) -> dict[str, str]:
+        grant_type = settings.oauth_effective_grant_type
+        if grant_type == "password":
+            if not settings.oauth_username or not settings.oauth_password:
+                raise OccApiError(
+                    "OAuth password grant requires OAUTH_USERNAME and OAUTH_PASSWORD."
+                )
+            data: dict[str, str] = {
+                "grant_type": "password",
+                "username": settings.oauth_username,
+                "password": settings.oauth_password,
+            }
+        else:
+            data = {"grant_type": "client_credentials"}
+
+        if settings.oauth_scope:
+            data["scope"] = settings.oauth_scope
+        return data
 
     def _token_expired(self, token_info: tuple[str, datetime]) -> bool:
         _, expires_at = token_info

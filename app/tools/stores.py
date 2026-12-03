@@ -18,7 +18,7 @@ def register(server: FastMCP) -> None:
     """Register store discovery tools on the server."""
 
     @server.resource(
-        "resource://occ/stores",
+        "resource://occ/stores/{base_site_id}",
         name="occ/stores",
         description="Locate store locations for a base site.",
     )
@@ -150,7 +150,7 @@ def register(server: FastMCP) -> None:
         return payload
 
     @server.resource(
-        "resource://occ/stores/get",
+        "resource://occ/stores/get/{base_site_id}/{base_store_uid}",
         name="occ/stores/get",
         description="Fetch the details of a specific base store.",
     )

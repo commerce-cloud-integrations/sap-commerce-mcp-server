@@ -18,7 +18,7 @@ def register(server: FastMCP) -> None:
     """Register category tools on the server."""
 
     @server.resource(
-        "resource://occ/categories/products",
+        "resource://occ/categories/products/{base_site_id}/{category_id}",
         name="occ/categories/products",
         description="Fetch products for a category within a base site.",
     )

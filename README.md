@@ -34,6 +34,9 @@ This project exposes a Model Context Protocol (MCP) server that wraps a growing 
    cp .env.example .env
    ```
    Update `OCC_BASE_URL` in `.env` to point at your SAP Commerce OCC endpoint. The example defaults to `https://localhost:9002/occ/v2`.
+   For OAuth, set `OAUTH_CLIENT_ID`/`OAUTH_CLIENT_SECRET` and `OAUTH_TOKEN_URL`.  
+   `OAUTH_GRANT_TYPE` supports `auto`, `client_credentials`, or `password`.  
+   For ASM agent login, use `OAUTH_GRANT_TYPE=password` with `OAUTH_USERNAME` and `OAUTH_PASSWORD`.
    To protect all tools, set `MCP_API_KEY` and pass it as the `x-api-key` header (or `Authorization: Bearer <token>`). For stdio usage, set `MCP_ALLOW_STDIO_UNAUTH=true` to bypass header enforcement.
 
 3. **Run in stdio mode**

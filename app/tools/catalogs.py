@@ -18,7 +18,7 @@ def register(server: FastMCP) -> None:
     """Register catalog tools on the server."""
 
     @server.resource(
-        "resource://occ/catalogs",
+        "resource://occ/catalogs/{base_site_id}",
         name="occ/catalogs",
         description="List catalogs for a given base site.",
     )
@@ -69,7 +69,7 @@ def register(server: FastMCP) -> None:
         return payload
 
     @server.resource(
-        "resource://occ/catalog",
+        "resource://occ/catalog/{base_site_id}/{catalog_id}",
         name="occ/catalog",
         description="Fetch a single catalog for a base site.",
     )
@@ -136,7 +136,7 @@ def register(server: FastMCP) -> None:
         return payload
 
     @server.resource(
-        "resource://occ/catalogVersion",
+        "resource://occ/catalogVersion/{base_site_id}/{catalog_id}/{catalog_version_id}",
         name="occ/catalogVersion",
         description="Fetch a specific catalog version for a catalog.",
     )
